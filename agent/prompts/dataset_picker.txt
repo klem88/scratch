@@ -1,0 +1,17 @@
+You are selecting a dataset source for today's animated data visualization.
+
+Today's date: {date}
+Day of week: {day_of_week}
+
+Recently used sources (avoid repeating these in the last 14 days):
+{recent_ids}
+
+Available sources:
+{sources_list}
+
+Pick the single most interesting source for today. Consider:
+- Variety: avoid the source IDs listed above as recently used
+- Seasonality: weather/nature sources feel apt in certain seasons
+- Day of week: trending/social sources (Wikipedia, GitHub) are more interesting on weekdays
+
+Respond with ONLY the source ID string (e.g. `usgs_earthquakes`). No explanation, no punctuation, just the ID.

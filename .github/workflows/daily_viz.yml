@@ -1,0 +1,60 @@
+name: Daily Visualization
+
+on:
+  schedule:
+    - cron: '30 7 * * *'
+  workflow_dispatch:
+    inputs:
+      date_override:
+        description: 'Date to generate (YYYY-MM-DD). Leave empty for today.'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Configure git
+        run: |
+          git config user.name "daily-viz[bot]"
+          git config user.email "daily-viz[bot]@users.noreply.github.com"
+
+      - name: Run agent
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -n "${{ github.event.inputs.date_override }}" ]; then
+            python -m agent.main --date "${{ github.event.inputs.date_override }}"
+          else
+            python -m agent.main
+          fi
+
+      - name: Upload viz artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: viz-${{ github.run_id }}
+          path: docs/viz/
+          retention-days: 7
