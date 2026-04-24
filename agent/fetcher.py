@@ -20,11 +20,19 @@ def fetch(source: DataSource, date: datetime.date) -> FetchedData:
     yesterday = (date - datetime.timedelta(days=1)).strftime("%Y/%m/%d")
     today_minus_7 = (date - datetime.timedelta(days=7)).strftime("%Y-%m-%d")
 
-    url = source.url_template.format(
-        yesterday=yesterday,
-        today_minus_7=today_minus_7,
-        date=date.isoformat(),
-    )
+    fmt_kwargs = {
+        "yesterday": yesterday,
+        "today_minus_7": today_minus_7,
+        "date": date.isoformat(),
+    }
+
+    url = source.url_template.format(**fmt_kwargs)
+
+    # Substitute placeholders in params values too
+    params = {
+        k: v.format(**fmt_kwargs) if isinstance(v, str) else v
+        for k, v in source.params.items()
+    }
 
     # Special case: ISS position — build positions from repeated calls or use predict endpoint
     if source.id == "iss_position":
@@ -39,7 +47,7 @@ def fetch(source: DataSource, date: datetime.date) -> FetchedData:
         yesterday_wiki = (date - datetime.timedelta(days=1)).strftime("%Y/%m/%d")
         url = f"https://wikimedia.org/api/rest_v1/metrics/pageviews/top/en.wikipedia/all-access/{yesterday_wiki}"
 
-    resp = requests.get(url, params=source.params, headers=source.headers, timeout=20)
+    resp = requests.get(url, params=params, headers=source.headers, timeout=20)
     resp.raise_for_status()
     raw = resp.json()
 
