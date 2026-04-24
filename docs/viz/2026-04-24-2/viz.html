@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Constellations of Code in Bloom</title>
+<meta name="description" content="A luminous constellation of the week's trending GitHub repositories, sized by stars and colored by language.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; padding: 0; background: #07070f; color: #e8e8f0; font-family: 'Space Grotesk', sans-serif; overflow: hidden; height: 100%; }
+  canvas { display: block; position: absolute; inset: 0; }
+  .overlay { position: absolute; top: 24px; left: 28px; z-index: 10; pointer-events: none; }
+  .overlay h1 { font-size: 22px; font-weight: 500; margin: 0; letter-spacing: 0.01em; color: #f0f0ff; }
+  .overlay .sub { font-size: 11px; font-family: 'JetBrains Mono', monospace; color: #7a7a95; margin-top: 6px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .legend { position: absolute; bottom: 24px; left: 28px; z-index: 10; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #9a9ab5; letter-spacing: 0.05em; }
+  .legend div { margin: 4px 0; display: flex; align-items: center; gap: 8px; }
+  .legend span.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; box-shadow: 0 0 8px currentColor; }
+  .tooltip { position: absolute; z-index: 20; pointer-events: none; background: rgba(15,15,28,0.92); border: 1px solid rgba(255,255,255,0.08); backdrop-filter: blur(6px); padding: 10px 14px; border-radius: 8px; font-size: 12px; color: #e8e8f0; max-width: 280px; opacity: 0; transition: opacity 0.2s; line-height: 1.4; }
+  .tooltip .name { font-weight: 700; color: #ffd484; font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+  .tooltip .meta { color: #8888a5; font-size: 10px; margin-top: 4px; font-family: 'JetBrains Mono', monospace; }
+  .tooltip .desc { margin-top: 6px; color: #c0c0d5; font-size: 11px; }
+  .date-label { position: absolute; bottom: 24px; right: 28px; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #7a7a95; letter-spacing: 0.12em; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="overlay">
+  <h1>Constellations of Code in Bloom</h1>
+  <div class="sub">GitHub Trending · 30 Repositories</div>
+</div>
+<div class="legend" id="legend"></div>
+<div class="date-label">Week of 2026·04·24</div>
+<div class="tooltip" id="tip"></div>
+
+<script>
+const DATA = [{"name":"kyegomez/OpenMythos","stars":10066,"language":"Python","description":"A theoretical reconstruction of the Claude Mythos architecture, built from first principles using the available research","created_at":"2026-04-18T12:57:52Z"},{"name":"alchaincyf/huashu-design","stars":6048,"language":"HTML","description":"Huashu Design · HTML-native design skill for Claude Code · Claude Code 里 HTML 原生的设计 skill · 高保真原型 / 幻灯片 / 动画 + 20 设计哲学 +","created_at":"2026-04-19T14:42:06Z"},{"name":"EvoLinkAI/awesome-gpt-image-2-prompts","stars":3200,"language":"Python","description":"Curated GPT-Image-2 prompts fot the Openai API：image examples across portraits, posters, UI mockups, character sheets, a","created_at":"2026-04-18T11:22:14Z"},{"name":"tw93/Kami","stars":3038,"language":"HTML","description":"👩‍🚒 Good content deserves good paper.","created_at":"2026-04-20T16:35:19Z"},{"name":"OpenCoworkAI/open-codesign","stars":2159,"language":"TypeScript","description":"Open-source Claude Design alternative. One-click import your Claude Code / Codex API key. Prompt → prototype / slides / ","created_at":"2026-04-18T03:14:33Z"},{"name":"op7418/guizang-ppt-skill","stars":1818,"language":"HTML","description":"A Claude Code Skill that turns prompts into horizontal-swipe magazine-style HTML decks — 10 layouts, 5 curated themes, W","created_at":"2026-04-23T13:23:07Z"},{"name":"VoltAgent/awesome-claude-design","stars":1508,"language":null,"description":"Awesome Claude Design: 68 ready-to-use design system inspirations in DESIGN.md format. Drop one in, scaffold a full UI i","created_at":"2026-04-18T06:40:04Z"},{"name":"deepseek-ai/TileKernels","stars":1061,"language":"Python","description":"A kernel library written in tilelang","created_at":"2026-04-22T05:38:31Z"},{"name":"the-hidden-fish/advisor-ledger","stars":1053,"language":"Python","description":"","created_at":"2026-04-19T21:58:46Z"},{"name":"masterking32/MasterHttpRelayVPN","stars":1028,"language":"Python","description":"Domain-fronted HTTP/SOCKS5 proxy tunneling traffic through Google Apps Script with MITM TLS interception, HTTP/1-2 multi","created_at":"2026-04-20T10:32:26Z"},{"name":"432539/gpt2api","stars":1009,"language":"Go","description":"基于 chatgpt.com 逆向的 OpenAI 兼容 SaaS 网关 · GPT-IMAGE-2 稳定 · 批量出图 · 多账号池 · 高并发调度 · 积分计费 · 技术交流QQ 群 382446","created_at":"2026-04-18T06:02:44Z"},{"name":"ConardLi/web-design-skill","stars":992,"language":"CSS","description":"An AI agent skill that transforms AI-generated web pages from \"functional\" to \"stunning.\"(Inspired by Claude Design)","created_at":"2026-04-21T11:56:17Z"},{"name":"golbin/hop","stars":989,"language":"TypeScript","description":"","created_at":"2026-04-19T10:49:46Z"},{"name":"leigest519/OpenGame","stars":942,"language":"TypeScript","description":"OpenGame: Open Agentic Coding for Games","created_at":"2026-04-20T15:28:16Z"},{"name":"OranAi-Ltd/oransim","stars":933,"language":"Python","description":"Causal Digital Twin for Marketing at Scale · Predict any marketing decision before you spend a dollar.","created_at":"2026-04-18T16:40:44Z"},{"name":"Einsia/OpenChronicle","stars":765,"language":"Python","description":"","created_at":"2026-04-21T14:50:33Z"},{"name":"basketikun/chatgpt2api","stars":692,"language":"Python","description":"","created_at":"2026-04-19T14:53:01Z"},{"name":"cosmicstack-labs/mercury-agent","stars":651,"language":"TypeScript","description":"Soul-driven AI agent with permission-hardened tools, token budgets, and multi-channel access. Runs 24/7 from CLI or Tele","created_at":"2026-04-20T12:46:31Z"},{"name":"ZeroZ-lab/cc-design","stars":626,"language":"JavaScript","description":"High-fidelity HTML design and prototype guidance skill for AI agents","created_at":"2026-04-19T01:35:57Z"},{"name":"victorchen96/deepseek_v4_rolepaly_instruct","stars":583,"language":null,"description":"对于DeepSeek-V4角色扮演的特殊控制指令的说明","created_at":"2026-04-24T06:34:54Z"},{"name":"endevco/aube","stars":538,"language":"Rust","description":"A fast Node.js package manager","created_at":"2026-04-18T18:06:49Z"},{"name":"MrsEWE44/musicDownload","stars":523,"language":"Python","description":"","created_at":"2026-04-19T07:04:43Z"},{"name":"TheRealSeanDonahoe/agents-md","stars":503,"language":null,"description":"Drop-in AGENTS.md that makes every coding agent behave like a senior engineer instead of an eager intern. Kills sycophan","created_at":"2026-04-19T03:40:28Z"},{"name":"therealaleph/MasterHttpRelayVPN-RUST","stars":498,"language":"Rust","description":"Rust port of @masterking32's MasterHttpRelayVPN — all credit to @masterking32 for the original idea and Python implement","created_at":"2026-04-21T14:46:31Z"},{"name":"AERT-7Y/kiro-auto","stars":477,"language":"TypeScript","description":"kiro自动注册机","created_at":"2026-04-18T06:27:50Z"},{"name":"Russell-cell/PPT-Design-Prompt","stars":465,"language":"Python","description":"","created_at":"2026-04-22T04:15:58Z"},{"name":"drasimwagan/mdv","stars":452,"language":"TypeScript","description":"MDV — a Markdown superset for documents, dashboards, and slides with embedded data and visualizations. HTML + PDF export","created_at":"2026-04-18T14:42:02Z"},{"name":"russellromney/honker","stars":452,"language":"Python","description":"SQLite extension + bindings for Postgres NOTIFY/LISTEN semantics with durable queues, streams, pub/sub, and scheduler","created_at":"2026-04-18T21:19:35Z"},{"name":"patterniha/MITM-DomainFronting","stars":440,"language":"Batchfile","description":"Receiving unencrypted data with MITM, Then send it with DomainFronting","created_at":"2026-04-19T13:46:03Z"},{"name":"oritera/Cairn","stars":418,"language":null,"description":"AI 自动化通用问题解决 / AI 自动化渗透测试系统","created_at":"2026-04-19T03:28:41Z"}];
+
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const tip = document.getElementById('tip');
+let W, H, DPR;
+
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = canvas.clientWidth = window.innerWidth;
+  H = canvas.clientHeight = window.innerHeight;
+  canvas.width = W * DPR; canvas.height = H * DPR;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+window.addEventListener('resize', () => { resize(); layout(); });
+
+// Seeded RNG
+let seed = 20260424;
+function rng() { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return ((seed >>> 0) % 100000) / 100000; }
+
+const LANG_COLORS = {
+  'Python': '#6cb8ff',
+  'TypeScript': '#7ae7ff',
+  'JavaScript': '#ffd966',
+  'HTML': '#ff9a6c',
+  'CSS': '#c792ea',
+  'Go': '#5cdbd3',
+  'Rust': '#ff7a5c',
+  'Batchfile': '#a0a0a0',
+  'null': '#9a9ab5'
+};
+function langColor(l) { return LANG_COLORS[l] || LANG_COLORS['null']; }
+
+// Easing
+const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+const easeInOutCubic = t => t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2, 3)/2;
+
+// Prepare nodes
+const maxStars = Math.max(...DATA.map(d => d.stars));
+const minStars = Math.min(...DATA.map(d => d.stars));
+const nodes = DATA.map((d, i) => {
+  const t = (Math.log(d.stars) - Math.log(minStars)) / (Math.log(maxStars) - Math.log(minStars));
+  return {
+    data: d,
+    idx: i,
+    // radial position: bigger stars -> closer to center
+    radiusFactor: 1 - t,
+    size: 6 + t * 34,
+    color: langColor(d.language),
+    appearDelay: i * 0.08,
+    // orbital phase
+    phase: rng() * Math.PI * 2,
+    orbitSpeed: 0.04 + rng() * 0.08,
+    wobbleR: 4 + rng() * 8,
+    // assigned after layout
+    baseX: 0, baseY: 0, baseAngle: 0, baseRadius: 0,
+    x: 0, y: 0,
+    trailPhase: rng() * Math.PI * 2
+  };
+});
+
+// Sort by stars desc for nicer layout
+nodes.sort((a, b) => b.data.stars - a.data.stars);
+
+function layout() {
+  const cx = W / 2, cy = H / 2;
+  const maxR = Math.min(W, H) * 0.42;
+  const minR = Math.min(W, H) * 0.08;
+  // Distribute nodes in a sunflower-ish spiral but constrained to radius by stars
+  const golden = Math.PI * (3 - Math.sqrt(5));
+  nodes.forEach((n, i) => {
+    // radius from stars
+    const r = minR + (maxR - minR) * n.radiusFactor;
+    // angle: spiral plus jitter
+    const angle = i * golden + rng() * 0.3;
+    n.baseAngle = angle;
+    n.baseRadius = r;
+    n.baseX = cx + Math.cos(angle) * r;
+    n.baseY = cy + Math.sin(angle) * r;
+  });
+}
+
+resize(); layout();
+
+// Legend
+const langs = [...new Set(DATA.map(d => d.language || 'Other'))];
+const legendEl = document.getElementById('legend');
+legendEl.innerHTML = langs.map(l => {
+  const c = langColor(l === 'Other' ? null : l);
+  return `<div><span class="dot" style="background:${c};color:${c}"></span>${l}</div>`;
+}).join('');
+
+// Background stars
+const bgStars = [];
+for (let i = 0; i < 180; i++) {
+  bgStars.push({
+    x: rng() * 2000, y: rng() * 2000,
+    r: rng() * 1.2 + 0.2,
+    tw: rng() * Math.PI * 2,
+    sp: 0.5 + rng() * 1.5
+  });
+}
+
+let t0 = performance.now();
+let hoverNode = null;
+let mouseX = 0, mouseY = 0;
+
+canvas.addEventListener('mousemove', e => {
+  mouseX = e.clientX; mouseY = e.clientY;
+  let found = null, bestD = Infinity;
+  for (const n of nodes) {
+    const dx = n.x - mouseX, dy = n.y - mouseY;
+    const d = dx*dx + dy*dy;
+    const rad = n.size + 8;
+    if (d < rad*rad && d < bestD) { bestD = d; found = n; }
+  }
+  hoverNode = found;
+  if (found) {
+    const d = found.data;
+    tip.innerHTML = `<div class="name">${d.name}</div>
+      <div class="meta">★ ${d.stars.toLocaleString()} · ${d.language || 'N/A'}</div>
+      ${d.description ? `<div class="desc">${d.description.replace(/</g,'&lt;').slice(0,160)}${d.description.length>160?'…':''}</div>` : ''}`;
+    tip.style.opacity = '1';
+    const tx = Math.min(mouseX + 16, W - 300);
+    const ty = Math.min(mouseY + 16, H - 120);
+    tip.style.left = tx + 'px';
+    tip.style.top = ty + 'px';
+    canvas.style.cursor = 'pointer';
+  } else {
+    tip.style.opacity = '0';
+    canvas.style.cursor = 'default';
+  }
+});
+
+function drawRadialGrid(time) {
+  const cx = W / 2, cy = H / 2;
+  const maxR = Math.min(W, H) * 0.46;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(100,100,140,0.08)';
+  ctx.lineWidth = 1;
+  for (let i = 1; i <= 5; i++) {
+    const r = (maxR * i) / 5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  // radial spokes
+  ctx.strokeStyle = 'rgba(100,100,140,0.05)';
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2 + time * 0.00003;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(a) * maxR, cy + Math.sin(a) * maxR);
+    ctx.stroke();
+  }
+  // tick labels
+  ctx.fillStyle = 'rgba(140,140,170,0.35)';
+  ctx.font = '9px JetBrains Mono, monospace';
+  ctx.textAlign = 'left';
+  const lbls = [maxStars, Math.round(maxStars*0.5), Math.round(maxStars*0.1), minStars];
+  lbls.forEach((v, i) => {
+    // radius for star value: reverse of mapping
+    const t = (Math.log(Math.max(v,1)) - Math.log(minStars)) / (Math.log(maxStars) - Math.log(minStars));
+    const rr = (Math.min(W,H)*0.08) + (Math.min(W,H)*0.42 - Math.min(W,H)*0.08) * (1-t);
+    ctx.fillText('★' + (v>=1000?(v/1000).toFixed(1)+'k':v), cx + rr + 6, cy - 2);
+  });
+  ctx.restore();
+}
+
+function drawBackground(time) {
+  // gradient vignette
+  const g = ctx.createRadialGradient(W/2, H/2, 0, W/2, H/2, Math.max(W,H)*0.7);
+  g.addColorStop(0, '#0f0f22');
+  g.addColorStop(0.6, '#08081a');
+  g.addColorStop(1, '#030308');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+
+  // bg twinkle
+  ctx.save();
+  for (const s of bgStars) {
+    const x = (s.x % W), y = (s.y % H);
+    const tw = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(time*0.001*s.sp + s.tw));
+    ctx.fillStyle = `rgba(200,210,255,${0.15 * tw})`;
+    ctx.beginPath();
+    ctx.arc(x, y, s.r, 0, Math.PI*2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function draw() {
+  const now = performance.now();
+  const elapsed = (now - t0) / 1000;
+
+  drawBackground(now);
+
+  // global entrance progress
+  const globalProg = Math.min(1, elapsed / 1.2);
+  ctx.globalAlpha = easeOutCubic(globalProg);
+  drawRadialGrid(now);
+  ctx.globalAlpha = 1;
+
+  const cx = W / 2, cy = H / 2;
+
+  // Update positions
+  for (const n of nodes) {
+    const appearT = Math.max(0, Math.min(1, (elapsed - n.appearDelay - 0.3) / 1.1));
+    const ease = easeOutCubic(appearT);
+    // entrance: fly from center outward
+    const r = n.baseRadius * ease;
+    const wobble = Math.sin(elapsed * n.orbitSpeed * 2 + n.phase) * n.wobbleR * ease;
+    const angleDrift = Math.sin(elapsed * 0.2 + n.phase) * 0.02;
+    const ang = n.baseAngle + angleDrift;
+    n.x = cx + Math.cos(ang) * (r + wobble);
+    n.y = cy + Math.sin(ang) * (r + wobble);
+    n.appearT = appearT;
+  }
+
+  // Draw connective lines from center for top N (pulsing)
+  ctx.save();
+  nodes.slice(0, 10).forEach((n, i) => {
+    if (n.appearT <= 0) return;
+    const pulse = 0.15 + 0.1 * Math.sin(elapsed * 1.5 - i * 0.3);
+    const grad = ctx.createLinearGradient(cx, cy, n.x, n.y);
+    grad.addColorStop(0, 'rgba(255,220,160,0)');
+    grad.addColorStop(0.5, `rgba(255,220,160,${pulse * n.appearT * 0.4})`);
+    grad.addColorStop(1, `${hexA(n.color, pulse * n.appearT * 0.6)}`);
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(n.x, n.y);
+    ctx.stroke();
+  });
+  ctx.restore();
+
+  // Central glow
+  const coreT = Math.min(1, elapsed / 0.8);
+  const coreA = easeOutCubic(coreT) * (0.6 + 0.2 * Math.sin(elapsed * 1.2));
+  const coreGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, 80);
+  coreGrad.addColorStop(0, `rgba(255,230,180,${coreA * 0.9})`);
+  coreGrad.addColorStop(0.3, `rgba(255,180,120,${coreA * 0.4})`);
+  coreGrad.addColorStop(1, 'rgba(255,180,120,0)');
+  ctx.fillStyle = coreGrad;
+  ctx.fillRect(cx - 100, cy - 100, 200, 200);
+
+  // Draw nodes
+  for (const n of nodes) {
+    if (n.appearT <= 0) continue;
+    const size = n.size * n.appearT;
+    // glow halo
+    ctx.save();
+    ctx.shadowBlur = 25;
+    ctx.shadowColor = n.color;
+    // outer ring
+    const ringGrad = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, size * 1.8);
+    ringGrad.addColorStop(0, hexA(n.color, 0.9 * n.appearT));
+    ringGrad.addColorStop(0.5, hexA(n.color, 0.3 * n.appearT));
+    ringGrad.addColorStop(1, hexA(n.color, 0));
+    ctx.fillStyle = ringGrad;
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, size * 1.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // core dot
+    ctx.save();
+    ctx.shadowBlur = 15;
+    ctx.shadowColor = n.color;
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, Math.max(1.5, size * 0.35), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = hexA(n.color, 0.9);
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, Math.max(2.5, size * 0.55), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Labels for top 8 or hovered
+    const showLabel = (n.idx < 8) || hoverNode === n;
+    if (showLabel && n.appearT > 0.6) {
+      const labelAlpha = (n.appearT - 0.6) / 0.4;
+      ctx.save();
+      ctx.font = '500 11px Space Grotesk, sans-serif';
+      ctx.fillStyle = `rgba(240,240,255,${labelAlpha * (hoverNode === n ? 1 : 0.7)})`;
+      ctx.textAlign = 'left';
+      const name = n.data.name.split('/').pop();
+      const lx = n.x + size * 0.9 + 4;
+      const ly = n.y + 3;
+      ctx.fillText(name, lx, ly);
+      ctx.font = '400 9px JetBrains Mono, monospace';
+      ctx.fillStyle = `rgba(180,180,210,${labelAlpha * 0.6})`;
+      ctx.fillText('★' + n.data.stars.toLocaleString(), lx, ly + 12);
+      ctx.restore();
+    }
+  }
+
+  // Hover highlight ring
+  if (hoverNode && hoverNode.appearT > 0) {
+    ctx.save();
+    const pulseR = hoverNode.size * 1.4 + 4 * Math.sin(elapsed * 4);
+    ctx.strokeStyle = hexA(hoverNode.color, 0.8);
+    ctx.lineWidth = 1.5;
+    ctx.shadowBlur = 20;
+    ctx.shadowColor = hoverNode.color;
+    ctx.beginPath();
+    ctx.arc(hoverNode.x, hoverNode.y, pulseR, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  requestAnimationFrame(draw);
+}
+
+function hexA(hex, a) {
+  const h = hex.replace('#','');
+  const r = parseInt(h.slice(0,2),16);
+  const g = parseInt(h.slice(2,4),16);
+  const b = parseInt(h.slice(4,6),16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>

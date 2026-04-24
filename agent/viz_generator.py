@@ -21,16 +21,25 @@ def generate(source: DataSource, data: FetchedData, date: str) -> str:
         model=_MODEL,
         max_tokens=_MAX_TOKENS,
         system=system_prompt,
-        messages=[
-            {"role": "user", "content": user_prompt},
-            {"role": "assistant", "content": "```html\n<!DOCTYPE html>"},
-        ],
+        messages=[{"role": "user", "content": user_prompt}],
     )
 
     raw = response.content[0].text
-    html = "<!DOCTYPE html>" + raw.split("```")[0]
+    html = _extract_html(raw)
 
     return _inject_data(html, data.raw_json)
+
+
+def _extract_html(text: str) -> str:
+    # Extract from ```html ... ``` fence
+    m = re.search(r"```html\s*(<!DOCTYPE.*?)```", text, re.IGNORECASE | re.DOTALL)
+    if m:
+        return m.group(1).strip()
+    # Fallback: find raw <!DOCTYPE if no fence
+    m = re.search(r"(<!DOCTYPE\s+html.*)", text, re.IGNORECASE | re.DOTALL)
+    if m:
+        return m.group(1).strip()
+    raise ValueError("No HTML found in Claude response")
 
 
 def _build_user_prompt(source: DataSource, data: FetchedData, date: str) -> str:
