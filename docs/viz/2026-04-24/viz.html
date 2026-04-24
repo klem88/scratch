@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Constellations of a Coding Week</title>
+<meta name="description" content="GitHub trending repositories from April 2026, rendered as a stellar constellation where brightness encodes stars and language tints the hue.">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  html, body {
+    margin: 0; padding: 0; background: #07070f; overflow: hidden;
+    font-family: 'Space Grotesk', sans-serif; color: #e8e8f0;
+    width: 100%; height: 100%;
+  }
+  canvas { display: block; position: absolute; top: 0; left: 0; }
+  .overlay {
+    position: absolute; top: 24px; left: 28px; z-index: 10;
+    pointer-events: none; max-width: 400px;
+  }
+  .overlay h1 {
+    font-size: 20px; font-weight: 600; margin: 0 0 6px 0;
+    letter-spacing: 0.02em; color: #f4f0e8;
+    text-shadow: 0 0 18px rgba(255, 200, 120, 0.35);
+  }
+  .overlay p {
+    margin: 0; font-size: 11px; font-family: 'JetBrains Mono', monospace;
+    color: rgba(220, 220, 240, 0.45); letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .legend {
+    position: absolute; bottom: 24px; left: 28px; z-index: 10;
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    color: rgba(220, 220, 240, 0.55); letter-spacing: 0.05em;
+  }
+  .legend .row { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+  .legend .dot { width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 8px currentColor; }
+  .tooltip {
+    position: absolute; pointer-events: none; z-index: 20;
+    background: rgba(15, 15, 25, 0.92); border: 1px solid rgba(255,255,255,0.12);
+    padding: 10px 12px; border-radius: 4px; font-size: 11px;
+    font-family: 'JetBrains Mono', monospace; color: #e8e8f0;
+    backdrop-filter: blur(6px); max-width: 320px;
+    opacity: 0; transition: opacity 0.18s;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  }
+  .tooltip .name { color: #ffd89a; font-weight: 400; margin-bottom: 4px; }
+  .tooltip .stars { color: #9ae6ff; }
+  .tooltip .lang { color: #c8a2ff; }
+  .tooltip .desc { color: rgba(220,220,240,0.7); margin-top: 6px; line-height: 1.5; font-family: 'Space Grotesk', sans-serif; font-size: 11px; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="overlay">
+  <h1>Constellations of a Coding Week</h1>
+  <p>GitHub Trending · April 18–24, 2026</p>
+</div>
+<div class="legend" id="legend"></div>
+<div class="tooltip" id="tip"></div>
+<script>
+const DATA = [{"name":"kyegomez/OpenMythos","stars":10061,"language":"Python","description":"A theoretical reconstruction of the Claude Mythos architecture, built from first principles using the available research","created_at":"2026-04-18T12:57:52Z"},{"name":"alchaincyf/huashu-design","stars":6044,"language":"HTML","description":"Huashu Design · HTML-native design skill for Claude Code · Claude Code 里 HTML 原生的设计 skill · 高保真原型 / 幻灯片 / 动画 + 20 设计哲学 +","created_at":"2026-04-19T14:42:06Z"},{"name":"EvoLinkAI/awesome-gpt-image-2-prompts","stars":3199,"language":"Python","description":"Curated GPT-Image-2 prompts fot the Openai API：image examples across portraits, posters, UI mockups, character sheets, a","created_at":"2026-04-18T11:22:14Z"},{"name":"tw93/Kami","stars":3036,"language":"HTML","description":"👩‍🚒 Good content deserves good paper.","created_at":"2026-04-20T16:35:19Z"},{"name":"OpenCoworkAI/open-codesign","stars":2155,"language":"TypeScript","description":"Open-source Claude Design alternative. One-click import your Claude Code / Codex API key. Prompt → prototype / slides / ","created_at":"2026-04-18T03:14:33Z"},{"name":"op7418/guizang-ppt-skill","stars":1813,"language":"HTML","description":"A Claude Code Skill that turns prompts into horizontal-swipe magazine-style HTML decks — 10 layouts, 5 curated themes, W","created_at":"2026-04-23T13:23:07Z"},{"name":"VoltAgent/awesome-claude-design","stars":1505,"language":null,"description":"Awesome Claude Design: 68 ready-to-use design system inspirations in DESIGN.md format. Drop one in, scaffold a full UI i","created_at":"2026-04-18T06:40:04Z"},{"name":"deepseek-ai/TileKernels","stars":1060,"language":"Python","description":"A kernel library written in tilelang","created_at":"2026-04-22T05:38:31Z"},{"name":"the-hidden-fish/advisor-ledger","stars":1053,"language":"Python","description":"","created_at":"2026-04-19T21:58:46Z"},{"name":"masterking32/MasterHttpRelayVPN","stars":1024,"language":"Python","description":"Domain-fronted HTTP/SOCKS5 proxy tunneling traffic through Google Apps Script with MITM TLS interception, HTTP/1-2 multi","created_at":"2026-04-20T10:32:26Z"},{"name":"432539/gpt2api","stars":1007,"language":"Go","description":"基于 chatgpt.com 逆向的 OpenAI 兼容 SaaS 网关 · GPT-IMAGE-2 稳定 · 批量出图 · 多账号池 · 高并发调度 · 积分计费 · 技术交流QQ 群 382446","created_at":"2026-04-18T06:02:44Z"},{"name":"ConardLi/web-design-skill","stars":992,"language":"CSS","description":"An AI agent skill that transforms AI-generated web pages from \"functional\" to \"stunning.\"(Inspired by Claude Design)","created_at":"2026-04-21T11:56:17Z"},{"name":"golbin/hop","stars":989,"language":"TypeScript","description":"","created_at":"2026-04-19T10:49:46Z"},{"name":"leigest519/OpenGame","stars":941,"language":"TypeScript","description":"OpenGame: Open Agentic Coding for Games","created_at":"2026-04-20T15:28:16Z"},{"name":"OranAi-Ltd/oransim","stars":927,"language":"Python","description":"Causal Digital Twin for Marketing at Scale · Predict any marketing decision before you spend a dollar.","created_at":"2026-04-18T16:40:44Z"},{"name":"Einsia/OpenChronicle","stars":763,"language":"Python","description":"","created_at":"2026-04-21T14:50:33Z"},{"name":"basketikun/chatgpt2api","stars":692,"language":"Python","description":"","created_at":"2026-04-19T14:53:01Z"},{"name":"cosmicstack-labs/mercury-agent","stars":646,"language":"TypeScript","description":"Soul-driven AI agent with permission-hardened tools, token budgets, and multi-channel access. Runs 24/7 from CLI or Tele","created_at":"2026-04-20T12:46:31Z"},{"name":"ZeroZ-lab/cc-design","stars":626,"language":"JavaScript","description":"High-fidelity HTML design and prototype guidance skill for AI agents","created_at":"2026-04-19T01:35:57Z"},{"name":"victorchen96/deepseek_v4_rolepaly_instruct","stars":580,"language":null,"description":"对于DeepSeek-V4角色扮演的特殊控制指令的说明","created_at":"2026-04-24T06:34:54Z"},{"name":"endevco/aube","stars":538,"language":"Rust","description":"A fast Node.js package manager","created_at":"2026-04-18T18:06:49Z"},{"name":"MrsEWE44/musicDownload","stars":523,"language":"Python","description":"","created_at":"2026-04-19T07:04:43Z"},{"name":"TheRealSeanDonahoe/agents-md","stars":503,"language":null,"description":"Drop-in AGENTS.md that makes every coding agent behave like a senior engineer instead of an eager intern. Kills sycophan","created_at":"2026-04-19T03:40:28Z"},{"name":"therealaleph/MasterHttpRelayVPN-RUST","stars":497,"language":"Rust","description":"Rust port of @masterking32's MasterHttpRelayVPN — all credit to @masterking32 for the original idea and Python implement","created_at":"2026-04-21T14:46:31Z"},{"name":"AERT-7Y/kiro-auto","stars":477,"language":"TypeScript","description":"kiro自动注册机","created_at":"2026-04-18T06:27:50Z"},{"name":"Russell-cell/PPT-Design-Prompt","stars":465,"language":"Python","description":"","created_at":"2026-04-22T04:15:58Z"},{"name":"drasimwagan/mdv","stars":451,"language":"TypeScript","description":"MDV — a Markdown superset for documents, dashboards, and slides with embedded data and visualizations. HTML + PDF export","created_at":"2026-04-18T14:42:02Z"},{"name":"russellromney/honker","stars":450,"language":"Python","description":"SQLite extension + bindings for Postgres NOTIFY/LISTEN semantics with durable queues, streams, pub/sub, and scheduler","created_at":"2026-04-18T21:19:35Z"},{"name":"patterniha/MITM-DomainFronting","stars":439,"language":"Batchfile","description":"Receiving unencrypted data with MITM, Then send it with DomainFronting","created_at":"2026-04-19T13:46:03Z"},{"name":"oritera/Cairn","stars":418,"language":null,"description":"AI 自动化通用问题解决 / AI 自动化渗透测试系统","created_at":"2026-04-19T03:28:41Z"}];
+
+// --- seeded RNG ---
+let seed = 20260424;
+function rand() {
+  seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5;
+  return ((seed >>> 0) % 100000) / 100000;
+}
+
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const tip = document.getElementById('tip');
+let W, H, DPR;
+
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  canvas.width = W * DPR; canvas.height = H * DPR;
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+window.addEventListener('resize', () => { resize(); layout(); });
+resize();
+
+// --- language palette ---
+const LANG_COLORS = {
+  'Python':     '#6bb8ff',
+  'TypeScript': '#8b9cff',
+  'JavaScript': '#ffd86b',
+  'HTML':       '#ff9a6b',
+  'CSS':        '#c58aff',
+  'Go':         '#6bf5d4',
+  'Rust':       '#ff7a5c',
+  'Batchfile':  '#a8a8b8',
+  'Unknown':    '#d8d8e8'
+};
+function langColor(l) { return LANG_COLORS[l || 'Unknown'] || '#d8d8e8'; }
+
+// --- process data ---
+// Group by day created
+const days = ['2026-04-18','2026-04-19','2026-04-20','2026-04-21','2026-04-22','2026-04-23','2026-04-24'];
+const dayLabels = ['Apr 18','Apr 19','Apr 20','Apr 21','Apr 22','Apr 23','Apr 24'];
+
+const items = DATA.map((d, i) => ({
+  ...d,
+  day: d.created_at.substring(0, 10),
+  lang: d.language || 'Unknown',
+  idx: i
+}));
+const maxStars = Math.max(...items.map(d => d.stars));
+const minStars = Math.min(...items.map(d => d.stars));
+
+// sort within each day by stars descending
+const byDay = days.map(day => items.filter(x => x.day === day).sort((a,b) => b.stars - a.stars));
+
+let stars = [];
+function layout() {
+  stars = [];
+  const marginTop = 110;
+  const marginBottom = 90;
+  const marginLeft = 90;
+  const marginRight = 60;
+  const plotW = W - marginLeft - marginRight;
+  const plotH = H - marginTop - marginBottom;
+  
+  // star size from stars count (log scale)
+  const logMin = Math.log(minStars);
+  const logMax = Math.log(maxStars);
+  
+  byDay.forEach((dayItems, di) => {
+    const cx = marginLeft + (plotW * (di + 0.5) / days.length);
+    dayItems.forEach((item, ii) => {
+      const logV = Math.log(item.stars);
+      const norm = (logV - logMin) / (logMax - logMin); // 0..1
+      // radius for visual
+      const r = 3 + norm * 22;
+      // vertical position: higher stars at top
+      const y = marginTop + (1 - norm) * plotH * 0.75 + (ii * 8);
+      // horizontal jitter
+      seed = 1000 + di * 37 + ii * 13;
+      const jx = (rand() - 0.5) * 70;
+      const x = cx + jx;
+      stars.push({
+        ...item,
+        x, y, r, norm,
+        color: langColor(item.lang),
+        dayIdx: di,
+        orderInDay: ii,
+        twinkle: rand() * Math.PI * 2,
+        twinkleSpeed: 0.5 + rand() * 1.2,
+        appearDelay: di * 250 + ii * 60 + rand() * 100
+      });
+    });
+  });
+}
+layout();
+
+// background stars (ambient)
+const bgStars = [];
+seed = 42;
+for (let i = 0; i < 180; i++) {
+  bgStars.push({
+    x: rand() * 1600, y: rand() * 1000,
+    r: rand() * 1.2 + 0.2,
+    tw: rand() * Math.PI * 2,
+    speed: 0.3 + rand() * 0.8
+  });
+}
+
+function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+function easeInOutCubic(t) { return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2; }
+
+const t0 = performance.now();
+const ENTRANCE = 3800;
+
+let mouseX = -1, mouseY = -1;
+canvas.addEventListener('mousemove', e => {
+  mouseX = e.clientX; mouseY = e.clientY;
+  let found = null, bestD = 30;
+  for (const s of stars) {
+    const dx = s.x - mouseX, dy = s.y - mouseY;
+    const d = Math.sqrt(dx*dx + dy*dy);
+    if (d < Math.max(s.r + 6, bestD)) { bestD = d; found = s; }
+  }
+  if (found) {
+    tip.style.opacity = '1';
+    tip.style.left = (mouseX + 14) + 'px';
+    tip.style.top = (mouseY + 14) + 'px';
+    tip.innerHTML = `
+      <div class="name">★ ${found.name}</div>
+      <div class="stars">${found.stars.toLocaleString()} stars</div>
+      <div class="lang">${found.lang}</div>
+      ${found.description ? `<div class="desc">${found.description.substring(0,140)}${found.description.length>140?'…':''}</div>` : ''}
+    `;
+  } else {
+    tip.style.opacity = '0';
+  }
+});
+canvas.addEventListener('mouseleave', () => { mouseX = -1; tip.style.opacity = '0'; });
+
+function drawAxis(t) {
+  const marginTop = 110, marginBottom = 90, marginLeft = 90, marginRight = 60;
+  const plotW = W - marginLeft - marginRight;
+  
+  // horizontal axis line
+  const axisAlpha = Math.min(1, t / 800);
+  ctx.strokeStyle = `rgba(180, 180, 220, ${0.15 * axisAlpha})`;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(marginLeft - 10, H - marginBottom + 20);
+  ctx.lineTo(W - marginRight + 10, H - marginBottom + 20);
+  ctx.stroke();
+  
+  ctx.font = '10px "JetBrains Mono", monospace';
+  ctx.textAlign = 'center';
+  days.forEach((d, i) => {
+    const cx = marginLeft + (plotW * (i + 0.5) / days.length);
+    const labelT = Math.max(0, Math.min(1, (t - 400 - i * 200) / 600));
+    const a = easeOutCubic(labelT);
+    ctx.fillStyle = `rgba(200, 200, 230, ${0.55 * a})`;
+    ctx.fillText(dayLabels[i], cx, H - marginBottom + 42);
+    // tick
+    ctx.strokeStyle = `rgba(180, 180, 220, ${0.2 * a})`;
+    ctx.beginPath();
+    ctx.moveTo(cx, H - marginBottom + 20);
+    ctx.lineTo(cx, H - marginBottom + 26);
+    ctx.stroke();
+  });
+  
+  // y-axis label
+  ctx.save();
+  ctx.translate(30, H / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillStyle = `rgba(200, 200, 230, ${0.35 * axisAlpha})`;
+  ctx.textAlign = 'center';
+  ctx.font = '10px "JetBrains Mono", monospace';
+  ctx.fillText('← more stars · fewer stars →', 0, 0);
+  ctx.restore();
+}
+
+function drawBgStars(time) {
+  for (const b of bgStars) {
+    const tw = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(time * 0.001 * b.speed + b.tw));
+    ctx.fillStyle = `rgba(200, 210, 255, ${0.15 * tw})`;
+    const x = (b.x % W), y = (b.y % H);
+    ctx.beginPath();
+    ctx.arc(x, y, b.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function draw(now) {
+  const elapsed = now - t0;
+  ctx.clearRect(0, 0, W, H);
+  
+  // subtle background vignette
+  const grad = ctx.createRadialGradient(W/2, H/2, 0, W/2, H/2, Math.max(W,H)*0.7);
+  grad.addColorStop(0, 'rgba(20, 20, 40, 0.3)');
+  grad.addColorStop(1, 'rgba(5, 5, 12, 0.0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+  
+  drawBgStars(now);
+  drawAxis(elapsed);
+  
+  // draw connecting arcs between consecutive days (subtle)
+  const arcsAlpha = Math.min(1, Math.max(0, (elapsed - 2200) / 1200));
+  if (arcsAlpha > 0) {
+    ctx.save();
+    ctx.lineWidth = 0.6;
+    for (let di = 0; di < days.length - 1; di++) {
+      const a = byDay[di][0];
+      const b = byDay[di+1] && byDay[di+1][0];
+      if (!a || !b) continue;
+      const sa = stars.find(s => s.name === a.name);
+      const sb = stars.find(s => s.name === b.name);
+      if (!sa || !sb) continue;
+      const g = ctx.createLinearGradient(sa.x, sa.y, sb.x, sb.y);
+      g.addColorStop(0, `rgba(255, 220, 160, ${0.35 * arcsAlpha})`);
+      g.addColorStop(1, `rgba(255, 220, 160, ${0.35 * arcsAlpha})`);
+      ctx.strokeStyle = g;
+      ctx.beginPath();
+      const mx = (sa.x + sb.x) / 2;
+      const my = Math.min(sa.y, sb.y) - 30;
+      ctx.moveTo(sa.x, sa.y);
+      ctx.quadraticCurveTo(mx, my, sb.x, sb.y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  
+  // draw stars
+  for (const s of stars) {
+    const localT = elapsed - s.appearDelay;
+    if (localT < 0) continue;
+    const appearT = Math.min(1, localT / 900);
+    const alpha = easeOutCubic(appearT);
+    
+    // ambient twinkle/pulse
+    const ambient = 0.85 + 0.15 * Math.sin(now * 0.001 * s.twinkleSpeed + s.twinkle);
+    
+    // hover check
+    let hover = false;
+    if (mouseX > 0) {
+      const dx = s.x - mouseX, dy = s.y - mouseY;
+      if (Math.sqrt(dx*dx + dy*dy) < Math.max(s.r + 6, 30)) hover = true;
+    }
+    
+    const r = s.r * (0.3 + 0.7 * easeOutCubic(appearT)) * (hover ? 1.25 : 1) * ambient;
+    
+    // outer glow
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    const glowR = r * 4.5;
+    const gg = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, glowR);
+    gg.addColorStop(0, s.color + 'cc');
+    gg.addColorStop(0.3, s.color + '44');
+    gg.addColorStop(1, s.color + '00');
+    ctx.fillStyle = gg;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, glowR, 0, Math.PI * 2);
+    ctx.fill();
+    
+    // core
+    ctx.shadowBlur = 18;
+    ctx.shadowColor = s.color;
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, r * 0.5, 0, Math.PI * 2);
+    ctx.fill();
+    
+    // colored halo
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = s.color;
+    ctx.globalAlpha = alpha * 0.7;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, r * 0.85, 0, Math.PI * 2);
+    ctx.fill();
+    
+    // 4-point star spikes for bright stars
+    if (s.norm > 0.55 && appearT > 0.6) {
+      ctx.globalAlpha = alpha * 0.5 * ambient;
+      ctx.strokeStyle = s.color;
+      ctx.lineWidth = 0.8;
+      const spike = r * 3.2;
+      ctx.beginPath();
+      ctx.moveTo(s.x - spike, s.y); ctx.lineTo(s.x + spike, s.y);
+      ctx.moveTo(s.x, s.y - spike); ctx.lineTo(s.x, s.y + spike);
+      ctx.stroke();
+    }
+    
+    ctx.restore();
+    
+    // label for top stars
+    if (s.norm > 0.55 && appearT > 0.7) {
+      const labelAlpha = easeOutCubic(Math.min(1, (localT - 600) / 800)) * alpha;
+      if (labelAlpha > 0) {
+        ctx.save();
+        ctx.globalAlpha = labelAlpha * (hover ? 1 : 0.75);
+        ctx.font = (hover ? '600 ' : '400 ') + '11px "Space Grotesk", sans-serif';
+        ctx.fillStyle = '#f4f0e8';
+        ctx.textAlign = 'left';
+        const nameShort = s.name.length > 28 ? s.name.substring(0, 26) + '…' : s.name;
+        const lx = s.x + r + 8;
+        const ly = s.y + 3;
+        ctx.fillText(nameShort, lx, ly);
+        ctx.font = '9px "JetBrains Mono", monospace';
+        ctx.fillStyle = s.color;
+        ctx.globalAlpha = labelAlpha * 0.8;
+        ctx.fillText(s.stars.toLocaleString() + '★', lx, ly + 12);
+        ctx.restore();
+      }
+    }
+  }
+  
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+
+// legend
+const legend = document.getElementById('legend');
+const usedLangs = [...new Set(items.map(i => i.lang))];
+legend.innerHTML = '<div style="margin-bottom:6px;color:rgba(220,220,240,0.75)">LANGUAGE</div>' +
+  usedLangs.map(l => `<div class="row"><span class="dot" style="background:${langColor(l)};color:${langColor(l)}"></span>${l}</div>`).join('');
+</script>
+</body>
+</html>
