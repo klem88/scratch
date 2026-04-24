@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Growing Plant</title>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #060612; }
+canvas { position: fixed; inset: 0; }
+#btn {
+  position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+  padding: 9px 24px; border-radius: 24px;
+  border: 1px solid rgba(255,255,255,0.18);
+  background: rgba(255,255,255,0.06);
+  color: rgba(255,255,255,0.65); font: 13px/1 system-ui;
+  letter-spacing: .5px; cursor: pointer;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  transition: background .2s, transform .1s;
+}
+#btn:hover { background: rgba(255,255,255,0.16); }
+#btn:active { transform: translateX(-50%) scale(.97); }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<button id="btn">↺ Grow Again</button>
+<script>
+'use strict';
+
+const cv = document.getElementById('c');
+const ct = cv.getContext('2d');
+let W = 0, H = 0, GY = 0;
+
+function resize() {
+  W = cv.width  = window.innerWidth;
+  H = cv.height = window.innerHeight;
+  GY = H * 0.70;
+}
+
+// ── Math ──────────────────────────────────────────────────────────────────────
+const PI = Math.PI, TAU = PI * 2;
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const lerp  = (a, b, t)   => a + (b - a) * t;
+const easeOut3  = t => { t = clamp(t,0,1); return 1-(1-t)**3; };
+const easeOut5  = t => { t = clamp(t,0,1); return 1-(1-t)**5; };
+const easeInOut = t => { t = clamp(t,0,1); return t<.5 ? 4*t*t*t : 1-((-2*t+2)**3)/2; };
+
+// Seeded xorshift32
+function mkrng(seed) {
+  let s = seed >>> 0;
+  return () => { s ^= s<<13; s ^= s>>17; s ^= s<<5; return (s>>>0)/4294967295; };
+}
+
+// Quadratic Bézier point
+const qbez = (x1,y1,cpx,cpy,x2,y2,t) => {
+  const m = 1-t;
+  return [m*m*x1+2*m*t*cpx+t*t*x2, m*m*y1+2*m*t*cpy+t*t*y2];
+};
+
+// ── State ─────────────────────────────────────────────────────────────────────
+let T0=null, raf=null, segs=[], particles=[], stars=[];
+
+// ── Stars ─────────────────────────────────────────────────────────────────────
+function initStars(rng) {
+  stars = Array.from({length:140}, () => ({
+    x: rng()*W, y: rng()*GY*.88,
+    r: rng()*1.4+.2, ph: rng()*TAU
+  }));
+}
+
+// ── Branch color table (trunk → tip) ─────────────────────────────────────────
+const BCOLS = [
+  [95,57,22],[80,67,28],[58,95,35],[50,128,46],[60,158,54],[75,185,64]
+];
+const bCol = d => { const [r,g,b]=BCOLS[Math.min(d,5)]; return `rgb(${r},${g},${b})`; };
+
+// ── Build plant ───────────────────────────────────────────────────────────────
+function buildPlant(rng) {
+  segs = [];
+  const DURS = [3200,1900,1300,980,760,580];
+
+  function branch(x,y,ang,len,thick,depth,t0) {
+    if (depth>5 || len<7) return;
+    const wob = (rng()-.5)*len*.28;
+    const ex=x+Math.cos(ang)*len, ey=y+Math.sin(ang)*len;
+    const cpx=(x+ex)/2-Math.sin(ang)*wob;
+    const cpy=(y+ey)/2+Math.cos(ang)*wob;
+    const dur = DURS[depth];
+
+    const seg = {x1:x,y1:y,x2:ex,y2:ey,cpx,cpy,
+                 thick:Math.max(1.2,thick),depth,t0,dur,leaves:[],flowers:[]};
+    segs.push(seg);
+
+    const ct0 = t0+dur*.73;
+    if (depth<5) {
+      const spr  = .44+rng()*.22;
+      const shrk = .63+rng()*.09;
+      branch(ex,ey,ang-spr,len*shrk,thick*.65,depth+1,ct0);
+      branch(ex,ey,ang+spr,len*shrk,thick*.65,depth+1,ct0);
+      if (depth<2 && rng()>.4)
+        branch(ex,ey,ang+(rng()-.5)*.2,len*shrk*.76,thick*.52,depth+2,ct0+200);
+    }
+
+    if (depth>=3) seg.leaves.push({
+      x:ex,y:ey, ang:ang+(rng()-.5)*1.5,
+      sz:lerp(21,10,depth/5), t0:t0+dur*.82
+    });
+
+    if (depth>=4 && rng()>.3) seg.flowers.push({
+      x:ex,y:ey,t0:t0+dur,
+      hue:[340,280,30,48][Math.floor(rng()*4)]
+    });
+  }
+
+  branch(W/2, GY, -PI/2, GY*0.31, 12, 0, 3000);
+}
+
+// ── Background ────────────────────────────────────────────────────────────────
+function lerpRGB([r1,g1,b1],[r2,g2,b2],t) {
+  return [lerp(r1,r2,t)|0, lerp(g1,g2,t)|0, lerp(b1,b2,t)|0];
+}
+const rgba = ([r,g,b],a) => a===undefined?`rgb(${r},${g},${b})`:`rgba(${r},${g},${b},${a})`;
+
+function drawBg(ms) {
+  const t = easeInOut(clamp(ms/19000,0,1));
+
+  // Sky gradient
+  const topC = lerpRGB([6,6,28],  [88,165,215],t);
+  const botC = lerpRGB([14,12,48],[215,195,135],easeInOut(clamp(t*1.25,0,1)));
+  const sky = ct.createLinearGradient(0,0,0,GY);
+  sky.addColorStop(0,rgba(topC));
+  sky.addColorStop(1,rgba(botC));
+  ct.fillStyle=sky; ct.fillRect(0,0,W,GY+2);
+
+  // Sunlight warmth wash on right side
+  const sp = easeOut3(clamp((ms-4500)/14000,0,1));
+  if (sp>.02) {
+    const warm = ct.createLinearGradient(W*.35,0,W,0);
+    warm.addColorStop(0,'rgba(255,170,40,0)');
+    warm.addColorStop(1,`rgba(255,160,35,${sp*.07})`);
+    ct.fillStyle=warm; ct.fillRect(0,0,W,H);
+  }
+
+  // Stars
+  const starA = clamp(1-t*3.5,0,1);
+  if (starA>.01) {
+    stars.forEach(s => {
+      s.ph+=.011;
+      const a = starA*(.45+.55*Math.sin(s.ph));
+      ct.beginPath(); ct.arc(s.x,s.y,s.r,0,TAU);
+      ct.fillStyle=`rgba(255,255,255,${a.toFixed(2)})`; ct.fill();
+    });
+  }
+
+  // Sun
+  if (sp>.01) {
+    const sx=W*.77, sy=lerp(GY*.96,GY*.10,sp);
+    const halo = ct.createRadialGradient(sx,sy,0,sx,sy,120);
+    halo.addColorStop(0,  rgba([255,240,155],sp*.45));
+    halo.addColorStop(.3, rgba([255,190,70], sp*.22));
+    halo.addColorStop(1,  'rgba(255,120,40,0)');
+    ct.fillStyle=halo; ct.fillRect(sx-120,sy-120,240,240);
+    ct.beginPath(); ct.arc(sx,sy,26+sp*8,0,TAU);
+    ct.fillStyle=rgba([255,248,210],sp); ct.fill();
+  }
+
+  // Horizon haze
+  const haze = ct.createLinearGradient(0,GY-50,0,GY+8);
+  haze.addColorStop(0,'rgba(210,185,145,0)');
+  haze.addColorStop(.5,`rgba(210,185,145,${t*.14})`);
+  haze.addColorStop(1,'rgba(210,185,145,0)');
+  ct.fillStyle=haze; ct.fillRect(0,GY-50,W,58);
+
+  // Ground
+  const grd = ct.createLinearGradient(0,GY,0,H);
+  grd.addColorStop(0,   '#3b2410');
+  grd.addColorStop(.07, '#291806');
+  grd.addColorStop(1,   '#150d03');
+  ct.fillStyle=grd; ct.fillRect(0,GY,W,H-GY);
+
+  // Grass blades
+  const gra = easeOut3(clamp((ms-3500)/7000,0,1));
+  const wp  = ms*.00065;
+  ct.lineWidth=1.6;
+  for (let i=0;i<90;i++) {
+    const gx=(i/90)*W+(i%4)*3-4;
+    const bh=5+Math.sin(i*.75+.8)*3.2+Math.sin(i*.28)*2;
+    const sw=Math.sin(wp+i*.42)*1.8;
+    const a=gra*(.38+.28*Math.sin(i*1.05));
+    ct.strokeStyle=`rgba(55,138,52,${a.toFixed(2)})`;
+    ct.beginPath();
+    ct.moveTo(gx,GY);
+    ct.quadraticCurveTo(gx+sw*.6,GY-bh*.55,gx+sw*1.3,GY-bh);
+    ct.stroke();
+  }
+}
+
+// ── Seed ──────────────────────────────────────────────────────────────────────
+function drawSeed(ms) {
+  const alpha = clamp(1-(ms-2600)/1100,0,1);
+  if (alpha<.005) return;
+  const pulse = .5+.5*Math.sin(ms*.007);
+  ct.save(); ct.globalAlpha=alpha;
+
+  const gx = ct.createRadialGradient(W/2,GY+7,0,W/2,GY+7,22+pulse*7);
+  gx.addColorStop(0,`rgba(120,200,85,${.55+pulse*.2})`);
+  gx.addColorStop(1,'rgba(80,160,55,0)');
+  ct.fillStyle=gx; ct.beginPath(); ct.arc(W/2,GY+7,34,0,TAU); ct.fill();
+
+  ct.fillStyle='#7a5418';
+  ct.beginPath(); ct.ellipse(W/2,GY+8,7,5,0,0,TAU); ct.fill();
+  ct.strokeStyle='#58380e'; ct.lineWidth=1; ct.stroke();
+  ct.restore();
+}
+
+// ── Wind sway ─────────────────────────────────────────────────────────────────
+function swayAt(y,ms) {
+  const t = easeOut3(clamp((ms-13000)/4500,0,1));
+  if (t<.001) return 0;
+  const hf = clamp((GY-y)/(GY*.46),0,1.6);
+  const wt = ms*.00115;
+  return Math.sin(wt+Math.cos(wt*.73)*.6)*t*5.5*hf;
+}
+
+// ── Draw segment ──────────────────────────────────────────────────────────────
+function drawSeg(seg,ms) {
+  const prog = easeOut3(clamp((ms-seg.t0)/seg.dur,0,1));
+  if (prog<.005) return;
+
+  const sw1=swayAt(seg.y1,ms), sw2=swayAt(seg.y2,ms), swc=swayAt(seg.cpy,ms);
+  const ax1=seg.x1+sw1, ay1=seg.y1;
+  const ax2=seg.x2+sw2, ay2=seg.y2;
+  const acpx=seg.cpx+swc, acpy=seg.cpy;
+
+  ct.lineCap='round'; ct.lineJoin='round';
+  ct.strokeStyle=bCol(seg.depth);
+
+  const N=Math.ceil(20*prog)+2;
+  for (let i=0;i<N;i++) {
+    const ta=(i/N)*prog, tb=((i+1)/N)*prog;
+    const [ax,ay]=qbez(ax1,ay1,acpx,acpy,ax2,ay2,ta);
+    const [bx,by]=qbez(ax1,ay1,acpx,acpy,ax2,ay2,tb);
+    ct.lineWidth=seg.thick*(1-((ta+tb)*.5)*.32);
+    ct.beginPath(); ct.moveTo(ax,ay); ct.lineTo(bx,by); ct.stroke();
+  }
+
+  seg.leaves.forEach(l  => drawLeaf(l,ms));
+  seg.flowers.forEach(f => drawFlower(f,ms));
+}
+
+// ── Leaf ──────────────────────────────────────────────────────────────────────
+function drawLeaf(leaf,ms) {
+  const t = easeOut3(clamp((ms-leaf.t0)/950,0,1));
+  if (t<.005) return;
+
+  const sw  = swayAt(leaf.y,ms);
+  const wag = Math.sin(ms*.00115+leaf.ang*2.7)*.07*easeOut3(clamp((ms-13000)/4000,0,1));
+
+  ct.save();
+  ct.translate(leaf.x+sw,leaf.y);
+  ct.rotate(leaf.ang+wag);
+  ct.scale(t,t);
+
+  const s=leaf.sz;
+  const lg=ct.createLinearGradient(0,0,0,-s);
+  lg.addColorStop(0,'#2d6a4f');
+  lg.addColorStop(.45,'#40916c');
+  lg.addColorStop(1,'#95d5b2');
+  ct.fillStyle=lg;
+  ct.beginPath();
+  ct.moveTo(0,0);
+  ct.bezierCurveTo(s*.58,-s*.22, s*.78,-s*.66, 0,-s);
+  ct.bezierCurveTo(-s*.78,-s*.66,-s*.58,-s*.22, 0,0);
+  ct.fill();
+
+  ct.strokeStyle='rgba(28,88,50,.4)';
+  ct.lineWidth=.65;
+  ct.beginPath(); ct.moveTo(0,0); ct.lineTo(0,-s*.88); ct.stroke();
+  ct.restore();
+}
+
+// ── Flower ────────────────────────────────────────────────────────────────────
+function drawFlower(flower,ms) {
+  const t = easeOut3(clamp((ms-flower.t0)/1500,0,1));
+  if (t<.005) return;
+
+  const sw  = swayAt(flower.y,ms);
+  const wag = Math.sin(ms*.00115+flower.x*.008)*.05*easeOut3(clamp((ms-13000)/4000,0,1));
+
+  ct.save();
+  ct.translate(flower.x+sw,flower.y);
+  ct.rotate(wag);
+
+  const pl=12*t;
+  for (let i=0;i<5;i++) {
+    const a=(i/5)*TAU-PI/2;
+    ct.save(); ct.rotate(a); ct.translate(0,-pl*.55);
+    ct.fillStyle=`hsla(${flower.hue},82%,65%,${.88*t})`;
+    ct.beginPath(); ct.ellipse(0,0,pl*.38,pl*.62,0,0,TAU); ct.fill();
+    ct.restore();
+  }
+
+  const cg=ct.createRadialGradient(0,0,0,0,0,pl*.52);
+  cg.addColorStop(0,`rgba(255,228,48,${t})`);
+  cg.addColorStop(1,`rgba(228,138,28,${t*.8})`);
+  ct.fillStyle=cg;
+  ct.beginPath(); ct.arc(0,0,pl*.52,0,TAU); ct.fill();
+  ct.restore();
+}
+
+// ── Bloom pulse ───────────────────────────────────────────────────────────────
+function drawBloom(ms) {
+  const t    = easeOut5(clamp((ms-12500)/700,0,1));
+  const fade = 1-easeOut3(clamp((ms-13200)/3000,0,1));
+  if (t<.005||fade<.005) return;
+
+  const cy=GY-H*.19, r=60+t*110;
+  const bg=ct.createRadialGradient(W/2,cy,0,W/2,cy,r);
+  bg.addColorStop(0,`rgba(200,255,170,${t*fade*.22})`);
+  bg.addColorStop(.45,`rgba(120,220,100,${t*fade*.10})`);
+  bg.addColorStop(1,'rgba(80,180,80,0)');
+  ct.fillStyle=bg;
+  ct.beginPath(); ct.arc(W/2,cy,r,0,TAU); ct.fill();
+}
+
+// ── Particles ─────────────────────────────────────────────────────────────────
+function spawnParticles(ms) {
+  if (ms<14500||Math.random()>.18) return;
+  segs.forEach(seg=>seg.flowers.forEach(f=>{
+    if (ms<f.t0+1500||Math.random()>.035) return;
+    const sw=swayAt(f.y,ms);
+    particles.push({
+      x:f.x+sw+(Math.random()-.5)*9,
+      y:f.y+(Math.random()-.5)*6,
+      vx:(Math.random()-.5)*1.3,
+      vy:-(Math.random()*.9+.25),
+      life:1,
+      r:Math.random()*2.4+.7,
+      type:Math.random()>.45?'pollen':'petal',
+      rot:Math.random()*TAU,
+      hue:f.hue
+    });
+  }));
+}
+
+function drawParticles(ms) {
+  const wd=Math.sin(ms*.00115)*.28;
+  particles=particles.filter(p=>p.life>0);
+  particles.forEach(p=>{
+    p.x+=p.vx+wd; p.y+=p.vy; p.vy*=.986; p.rot+=.04;
+    p.life-=p.type==='petal'?.006:.0095;
+    const a=easeOut3(p.life)*.72;
+    ct.save(); ct.globalAlpha=a;
+    if (p.type==='pollen') {
+      ct.fillStyle='#ffd428';
+      ct.beginPath(); ct.arc(p.x,p.y,p.r,0,TAU); ct.fill();
+    } else {
+      ct.translate(p.x,p.y); ct.rotate(p.rot);
+      ct.fillStyle=`hsl(${p.hue},78%,68%)`;
+      ct.beginPath(); ct.ellipse(0,0,p.r*1.9,p.r,0,0,TAU); ct.fill();
+    }
+    ct.restore();
+  });
+}
+
+// ── Main loop ─────────────────────────────────────────────────────────────────
+function frame(ts) {
+  if (!T0) T0=ts;
+  const ms=ts-T0;
+
+  ct.clearRect(0,0,W,H);
+  drawBg(ms);
+  drawSeed(ms);
+  segs.forEach(s=>drawSeg(s,ms));
+  drawBloom(ms);
+  spawnParticles(ms);
+  drawParticles(ms);
+
+  raf=requestAnimationFrame(frame);
+}
+
+function start() {
+  if (raf) cancelAnimationFrame(raf);
+  resize();
+  T0=null; particles=[];
+  const rng=mkrng(0xF00D1234);
+  initStars(rng);
+  buildPlant(rng);
+  raf=requestAnimationFrame(frame);
+}
+
+document.getElementById('btn').addEventListener('click',start);
+window.addEventListener('resize',start);
+start();
+</script>
+</body>
+</html>

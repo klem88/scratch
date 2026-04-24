@@ -1,0 +1,218 @@
+:root {
+  --bg: #0d0d14;
+  --surface: #14141f;
+  --border: #1e1e2e;
+  --accent: #7c6af7;
+  --accent2: #f76a8b;
+  --text: #e2e2f0;
+  --muted: #6b6b8a;
+  --radius: 12px;
+  --gap: 20px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ── Header ── */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 32px;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  z-index: 10;
+}
+
+header h1 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.date-chip {
+  font-size: 0.78rem;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 4px 12px;
+  letter-spacing: 0.05em;
+}
+
+/* ── Featured ── */
+#featured {
+  padding: 32px;
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  gap: var(--gap);
+  align-items: start;
+}
+
+#featured-frame {
+  width: 100%;
+  height: 70vh;
+  min-height: 400px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: #000;
+}
+
+.meta-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.meta-panel h2 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.meta-panel .description {
+  font-size: 0.88rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.meta-panel .source-badge {
+  font-size: 0.75rem;
+  color: var(--accent);
+  background: rgba(124, 106, 247, 0.12);
+  border: 1px solid rgba(124, 106, 247, 0.25);
+  border-radius: 6px;
+  padding: 4px 10px;
+  display: inline-block;
+  width: fit-content;
+}
+
+.meta-panel .pr-link {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.meta-panel .data-count {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+/* ── Archive ── */
+#archive {
+  padding: 0 32px 48px;
+}
+
+#archive h3 {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  margin-bottom: 16px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.archive-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 14px;
+}
+
+.archive-card {
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.15s;
+  background: var(--surface);
+}
+
+.archive-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.archive-card.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(124,106,247,0.3);
+}
+
+.card-thumb {
+  width: 100%;
+  aspect-ratio: 16/9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  color: rgba(255,255,255,0.15);
+  font-weight: 700;
+  letter-spacing: -0.05em;
+}
+
+.card-body {
+  padding: 12px;
+}
+
+.card-date {
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-bottom: 4px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.card-title {
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+/* ── Empty state ── */
+#empty-state {
+  text-align: center;
+  padding: 80px 32px;
+  color: var(--muted);
+}
+
+#empty-state p { margin-top: 8px; font-size: 0.9rem; }
+
+/* ── Loading ── */
+.loading-pulse {
+  animation: pulse 1.5s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  #featured {
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
+  #featured-frame { height: 55vw; min-height: 260px; }
+  header { padding: 14px 16px; }
+  #archive { padding: 0 16px 32px; }
+  .archive-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+}
