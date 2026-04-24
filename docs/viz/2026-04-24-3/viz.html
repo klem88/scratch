@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Constellations of Collective Curiosity</title>
+<meta name="description" content="A radial constellation of the day's 50 most-read Wikipedia articles, scaled by pageviews.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  html, body {
+    margin: 0; padding: 0; overflow: hidden;
+    background: #07070f;
+    font-family: 'Space Grotesk', sans-serif;
+    color: #e6e6f0;
+    width: 100%; height: 100%;
+  }
+  canvas { display: block; position: absolute; top: 0; left: 0; }
+  .overlay {
+    position: absolute; top: 24px; left: 28px; z-index: 2;
+    pointer-events: none;
+    max-width: 420px;
+  }
+  .overlay h1 {
+    font-weight: 300;
+    font-size: 22px;
+    letter-spacing: 0.02em;
+    margin: 0 0 6px 0;
+    color: #f4f2ff;
+    opacity: 0;
+    animation: fadeIn 2s ease 0.3s forwards;
+  }
+  .overlay h1 em {
+    font-style: normal;
+    background: linear-gradient(90deg, #ff77c6, #ffb37a, #7ad7ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .overlay p {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: #8a8aa8;
+    margin: 0;
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeIn 2s ease 0.8s forwards;
+  }
+  .legend {
+    position: absolute; bottom: 22px; left: 28px; z-index: 2;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: #6a6a88;
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeIn 2s ease 1.8s forwards;
+  }
+  .tip {
+    position: absolute; z-index: 3;
+    pointer-events: none;
+    padding: 8px 12px;
+    background: rgba(15, 15, 30, 0.92);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 4px;
+    font-size: 12px;
+    color: #eee;
+    opacity: 0;
+    transition: opacity 0.2s;
+    white-space: nowrap;
+    backdrop-filter: blur(8px);
+  }
+  .tip .v {
+    font-family: 'JetBrains Mono', monospace;
+    color: #ffb37a;
+    font-size: 11px;
+  }
+  @keyframes fadeIn { to { opacity: 1; } }
+</style>
+</head>
+<body>
+<div class="overlay">
+  <h1>Constellations of <em>Collective Curiosity</em></h1>
+  <p>Wikipedia · top 50 articles · 2026-04-24</p>
+</div>
+<div class="legend">radius ∝ rank · glow ∝ views · 2026-04-24</div>
+<div class="tip" id="tip"></div>
+<canvas id="c"></canvas>
+<script>
+const DATA = [{"article":"Main_Page","views":6987000,"rank":1},{"article":"Nahui_Ollin","views":1171179,"rank":2},{"article":"Special:Search","views":1139266,"rank":3},{"article":"2026_Tamil_Nadu_Legislative_Assembly_election","views":355438,"rank":4},{"article":"Wikipedia:Featured_pictures","views":324039,"rank":5},{"article":"2021_Tamil_Nadu_Legislative_Assembly_election","views":257803,"rank":6},{"article":"2026_West_Bengal_Legislative_Assembly_election","views":229632,"rank":7},{"article":"Michael_(2026_film)","views":177083,"rank":8},{"article":".xxx","views":169343,"rank":9},{"article":"List_of_highest-grossing_Indian_films","views":166928,"rank":10},{"article":"Hung_Cao","views":157901,"rank":11},{"article":"Dhurandhar:_The_Revenge","views":140599,"rank":12},{"article":"Clayface_(film)","views":137505,"rank":13},{"article":"Deaths_in_2026","views":134261,"rank":14},{"article":"D4vd","views":127551,"rank":15},{"article":"Hell's_Kitchen_(American_TV_series)_season_9","views":124584,"rank":16},{"article":"Michael_Jackson","views":121106,"rank":17},{"article":"David_Wilcock","views":117972,"rank":18},{"article":"Dianna_Russini","views":114601,"rank":19},{"article":"Jaafar_Jackson","views":112738,"rank":20},{"article":"Randy_Alcorn","views":112087,"rank":21},{"article":"Neatsville,_Kentucky","views":110677,"rank":22},{"article":"John_C._Phelan","views":108235,"rank":23},{"article":"ChatGPT","views":106898,"rank":24},{"article":"Limonene","views":97675,"rank":25},{"article":"Clayface","views":93348,"rank":26},{"article":"2021_West_Bengal_Legislative_Assembly_election","views":90944,"rank":27},{"article":"Mike_Vrabel","views":87303,"rank":28},{"article":"Saint_George's_Day","views":83554,"rank":29},{"article":"Bhooth_Bangla","views":82535,"rank":30},{"article":"My_Neighbor_Totoro","views":78676,"rank":31},{"article":"The_Boys_season_5","views":78251,"rank":32},{"article":"Dave_Mason","views":77670,"rank":33},{"article":"Survivor_50:_In_the_Hands_of_the_Fans","views":73886,"rank":34},{"article":"Saint_George","views":73402,"rank":35},{"article":"Hulk_Hogan","views":73329,"rank":36},{"article":"Beef_(TV_series)","views":72554,"rank":37},{"article":"2026_elections_in_India","views":68726,"rank":38},{"article":"Liam_Rosenior","views":68711,"rank":39},{"article":"Euphoria_(American_TV_series)","views":66945,"rank":40},{"article":"Charlize_Theron","views":62651,"rank":41},{"article":"Kash_Patel","views":60872,"rank":42},{"article":"Project_Hail_Mary_(film)","views":60656,"rank":43},{"article":"Portal:Current_events","views":58642,"rank":44},{"article":"Killing_of_Celeste_Rivas_Hernandez","views":58366,"rank":45},{"article":"Beyoncé","views":57865,"rank":46},{"article":"Patrick_Muldoon","views":56131,"rank":47},{"article":"2026_Iran_war","views":55558,"rank":48},{"article":"The_Boys_(TV_series)","views":55263,"rank":49},{"article":"Jermaine_Jackson","views":54556,"rank":50}];
+const tip = document.getElementById('tip');
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+
+let W, H, DPR = window.devicePixelRatio || 1;
+function resize() {
+  W = window.innerWidth; H = window.innerHeight;
+  canvas.width = W * DPR; canvas.height = H * DPR;
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+resize();
+window.addEventListener('resize', resize);
+
+// seeded RNG
+function xorshift32(seed) {
+  let s = seed | 0 || 1;
+  return function() {
+    s ^= s << 13; s ^= s >>> 17; s ^= s << 5;
+    return ((s >>> 0) % 100000) / 100000;
+  };
+}
+const seedStr = '2026-04-24';
+let seed = 0;
+for (let i=0; i<seedStr.length; i++) seed = (seed*31 + seedStr.charCodeAt(i)) | 0;
+const rnd = xorshift32(seed);
+
+// clean article names
+function clean(s) {
+  return s.replace(/_/g, ' ').replace(/^Wikipedia:/, '').replace(/^Special:/, '').replace(/^Portal:/, '');
+}
+
+// Build node positions - radial spiral constellation
+const N = DATA.length;
+const maxViews = DATA[0].views;
+const minViews = DATA[N-1].views;
+
+// Use log scale for view magnitude -> visual size
+const logMin = Math.log(minViews);
+const logMax = Math.log(maxViews);
+
+const palette = [
+  {h:310, s:90}, // magenta
+  {h:25,  s:95}, // orange
+  {h:200, s:90}, // cyan
+  {h:270, s:80}, // purple
+  {h:50,  s:90}, // gold
+];
+
+const nodes = DATA.map((d, i) => {
+  const t = i / (N-1);
+  // spiral arrangement
+  const angle = i * 2.399963 + rnd()*0.25; // golden angle + jitter
+  const maxR = Math.min(W, H) * 0.42;
+  const r = Math.pow(t, 0.72) * maxR + (i === 0 ? 0 : 40);
+  const logV = Math.log(d.views);
+  const vT = (logV - logMin) / (logMax - logMin);
+  const size = 2 + Math.pow(vT, 1.5) * 26 + (i===0 ? 18 : 0);
+  const p = palette[i % palette.length];
+  return {
+    ...d,
+    i,
+    angle,
+    r,
+    size,
+    vT,
+    hue: p.h + (rnd()*20 - 10),
+    sat: p.s,
+    label: clean(d.article),
+    // entrance timing
+    delay: 200 + i * 55 + rnd()*80,
+    // ambient
+    phase: rnd() * Math.PI * 2,
+    floatSpeed: 0.6 + rnd()*0.6,
+  };
+});
+
+// starfield
+const stars = [];
+for (let i=0; i<180; i++) {
+  stars.push({
+    x: rnd()*W, y: rnd()*H,
+    r: rnd()*1.2 + 0.2,
+    a: rnd()*0.5 + 0.1,
+    phase: rnd()*Math.PI*2,
+  });
+}
+
+function easeOutCubic(t) { return 1 - Math.pow(1-t, 3); }
+function easeInOutCubic(t) { return t<0.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2, 3)/2; }
+
+const t0 = performance.now();
+let hoverNode = null;
+let mouseX = -999, mouseY = -999;
+
+canvas.addEventListener('mousemove', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  mouseX = e.clientX - rect.left;
+  mouseY = e.clientY - rect.top;
+});
+canvas.addEventListener('mouseleave', () => {
+  mouseX = mouseY = -999;
+  tip.style.opacity = 0;
+});
+
+function draw(now) {
+  const elapsed = now - t0;
+  const cx = W/2, cy = H/2;
+
+  // background with subtle radial gradient
+  ctx.fillStyle = '#07070f';
+  ctx.fillRect(0, 0, W, H);
+
+  const bgGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W,H)*0.7);
+  bgGrad.addColorStop(0, 'rgba(40, 20, 60, 0.35)');
+  bgGrad.addColorStop(0.5, 'rgba(15, 10, 30, 0.15)');
+  bgGrad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  // stars
+  ctx.save();
+  for (const s of stars) {
+    const tw = 0.5 + 0.5 * Math.sin(elapsed*0.001 + s.phase);
+    ctx.globalAlpha = s.a * tw * Math.min(1, elapsed/1500);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // faint concentric rings (appear after 1s)
+  const ringAlpha = Math.max(0, Math.min(1, (elapsed-600)/1200));
+  if (ringAlpha > 0) {
+    ctx.save();
+    ctx.globalAlpha = ringAlpha * 0.15;
+    ctx.strokeStyle = '#5a5a88';
+    ctx.lineWidth = 0.5;
+    const maxR = Math.min(W, H) * 0.42;
+    for (let k=1; k<=4; k++) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, maxR * k/4, 0, Math.PI*2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // connection lines from main_page (node 0) to top nodes, drawn during wave
+  ctx.save();
+  for (let i=1; i<Math.min(12, N); i++) {
+    const n = nodes[i];
+    const appearT = Math.max(0, Math.min(1, (elapsed - n.delay - 400)/900));
+    if (appearT <= 0) continue;
+    const e = easeOutCubic(appearT);
+    const pulse = 0.5 + 0.5 * Math.sin(elapsed*0.001 + n.phase);
+    const x0 = cx, y0 = cy;
+    const ambAngle = n.angle + Math.sin(elapsed*0.0003*n.floatSpeed + n.phase) * 0.015;
+    const ambR = n.r + Math.sin(elapsed*0.0006 + n.phase)*3;
+    const x1 = cx + Math.cos(ambAngle) * ambR;
+    const y1 = cy + Math.sin(ambAngle) * ambR;
+    const xe = x0 + (x1-x0)*e;
+    const ye = y0 + (y1-y0)*e;
+    const grad = ctx.createLinearGradient(x0, y0, xe, ye);
+    grad.addColorStop(0, `hsla(${n.hue}, ${n.sat}%, 70%, ${0.15 + pulse*0.1})`);
+    grad.addColorStop(1, `hsla(${n.hue}, ${n.sat}%, 70%, 0)`);
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 0.7;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(xe, ye);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // nodes
+  hoverNode = null;
+  let hoverDist = Infinity;
+
+  for (const n of nodes) {
+    const appearT = Math.max(0, Math.min(1, (elapsed - n.delay)/1100));
+    if (appearT <= 0) continue;
+    const e = easeOutCubic(appearT);
+
+    // ambient floating
+    const ambAngle = n.angle + Math.sin(elapsed*0.0003*n.floatSpeed + n.phase) * 0.015;
+    const ambR = n.r + Math.sin(elapsed*0.0006 + n.phase)*3;
+    const pulse = 0.5 + 0.5 * Math.sin(elapsed*0.0012 + n.phase);
+
+    const tx = cx + Math.cos(ambAngle) * ambR;
+    const ty = cy + Math.sin(ambAngle) * ambR;
+
+    // entrance: grow from center
+    const x = cx + (tx - cx) * e;
+    const y = cy + (ty - cy) * e;
+    const size = n.size * e;
+
+    // check hover
+    const dx = mouseX - x, dy = mouseY - y;
+    const d2 = dx*dx + dy*dy;
+    const hitR = Math.max(size + 6, 14);
+    if (d2 < hitR*hitR && d2 < hoverDist) {
+      hoverDist = d2;
+      hoverNode = {n, x, y, size};
+    }
+
+    // glow
+    ctx.save();
+    const glowSize = size * (3.5 + pulse*0.8);
+    const glow = ctx.createRadialGradient(x, y, 0, x, y, glowSize);
+    glow.addColorStop(0, `hsla(${n.hue}, ${n.sat}%, 70%, ${0.55*e})`);
+    glow.addColorStop(0.4, `hsla(${n.hue}, ${n.sat}%, 60%, ${0.18*e})`);
+    glow.addColorStop(1, `hsla(${n.hue}, ${n.sat}%, 60%, 0)`);
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(x, y, glowSize, 0, Math.PI*2);
+    ctx.fill();
+
+    // core
+    ctx.shadowBlur = 15;
+    ctx.shadowColor = `hsla(${n.hue}, ${n.sat}%, 70%, 0.9)`;
+    const coreGrad = ctx.createRadialGradient(x, y, 0, x, y, size);
+    coreGrad.addColorStop(0, `hsla(${n.hue}, 40%, 98%, ${e})`);
+    coreGrad.addColorStop(0.5, `hsla(${n.hue}, ${n.sat}%, 75%, ${e})`);
+    coreGrad.addColorStop(1, `hsla(${n.hue}, ${n.sat}%, 55%, ${0.8*e})`);
+    ctx.fillStyle = coreGrad;
+    ctx.beginPath();
+    ctx.arc(x, y, size, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+
+    // labels for top N (rank<=10) or hovered
+    const showLabel = n.i < 10 && appearT > 0.7;
+    if (showLabel) {
+      const lblA = Math.min(1, (appearT-0.7)/0.3);
+      ctx.save();
+      ctx.globalAlpha = lblA * 0.85;
+      ctx.fillStyle = '#e8e6f2';
+      ctx.font = `${n.i===0?13:11}px 'Space Grotesk', sans-serif`;
+      ctx.textAlign = 'left';
+      const labelOffset = size + 8;
+      const lx = x + Math.cos(n.angle) * labelOffset;
+      const ly = y + Math.sin(n.angle) * labelOffset;
+      // flip alignment based on side
+      if (Math.cos(n.angle) < 0) ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      let lbl = n.label;
+      if (lbl.length > 28) lbl = lbl.substring(0, 26) + '…';
+      ctx.fillText(lbl, lx, ly);
+      ctx.restore();
+    }
+  }
+
+  // tooltip
+  if (hoverNode) {
+    const {n, x, y} = hoverNode;
+    tip.style.opacity = 1;
+    tip.style.left = (x + 16) + 'px';
+    tip.style.top = (y + 16) + 'px';
+    tip.innerHTML = `<div>#${n.rank} · ${n.label}</div><div class="v">${n.views.toLocaleString()} views</div>`;
+    canvas.style.cursor = 'pointer';
+  } else {
+    tip.style.opacity = 0;
+    canvas.style.cursor = 'default';
+  }
+
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
