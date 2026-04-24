@@ -2,13 +2,22 @@
   "version": 2,
   "entries": [
     {
-      "date": "2026-04-24",
-      "title": "Constellations of a Coding Week",
-      "description": "GitHub trending repositories from April 2026, rendered as a stellar constellation where brightness encodes stars and language tints the hue.",
+      "date": "2026-04-24-2",
+      "title": "Constellations of Code in Bloom",
+      "description": "A luminous constellation of the week",
       "source_id": "github_trending",
       "source_name": "GitHub Trending Repositories",
       "thumb_color": "#fff",
       "data_points_count": 30
+    },
+    {
+      "date": "2026-04-24",
+      "title": "Whispers Across the Turning Sphere",
+      "description": "The ISS traces luminous arcs across an unfurled world, each orbit a breath.",
+      "source_id": "iss_position",
+      "source_name": "ISS Position Tracker",
+      "thumb_color": "#07070f",
+      "data_points_count": 90
     }
   ]
 }
