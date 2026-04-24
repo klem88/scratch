@@ -1,212 +1,458 @@
-[
-  {
-    "name": "kyegomez/OpenMythos",
-    "stars": 10061,
-    "language": "Python",
-    "description": "A theoretical reconstruction of the Claude Mythos architecture, built from first principles using the available research",
-    "created_at": "2026-04-18T12:57:52Z"
+{
+  "current": {
+    "lat": 12.944,
+    "lon": -153.9629
   },
-  {
-    "name": "alchaincyf/huashu-design",
-    "stars": 6044,
-    "language": "HTML",
-    "description": "Huashu Design · HTML-native design skill for Claude Code · Claude Code 里 HTML 原生的设计 skill · 高保真原型 / 幻灯片 / 动画 + 20 设计哲学 +",
-    "created_at": "2026-04-19T14:42:06Z"
-  },
-  {
-    "name": "EvoLinkAI/awesome-gpt-image-2-prompts",
-    "stars": 3199,
-    "language": "Python",
-    "description": "Curated GPT-Image-2 prompts fot the Openai API：image examples across portraits, posters, UI mockups, character sheets, a",
-    "created_at": "2026-04-18T11:22:14Z"
-  },
-  {
-    "name": "tw93/Kami",
-    "stars": 3036,
-    "language": "HTML",
-    "description": "👩‍🚒 Good content deserves good paper.",
-    "created_at": "2026-04-20T16:35:19Z"
-  },
-  {
-    "name": "OpenCoworkAI/open-codesign",
-    "stars": 2155,
-    "language": "TypeScript",
-    "description": "Open-source Claude Design alternative. One-click import your Claude Code / Codex API key. Prompt → prototype / slides / ",
-    "created_at": "2026-04-18T03:14:33Z"
-  },
-  {
-    "name": "op7418/guizang-ppt-skill",
-    "stars": 1813,
-    "language": "HTML",
-    "description": "A Claude Code Skill that turns prompts into horizontal-swipe magazine-style HTML decks — 10 layouts, 5 curated themes, W",
-    "created_at": "2026-04-23T13:23:07Z"
-  },
-  {
-    "name": "VoltAgent/awesome-claude-design",
-    "stars": 1505,
-    "language": null,
-    "description": "Awesome Claude Design: 68 ready-to-use design system inspirations in DESIGN.md format. Drop one in, scaffold a full UI i",
-    "created_at": "2026-04-18T06:40:04Z"
-  },
-  {
-    "name": "deepseek-ai/TileKernels",
-    "stars": 1060,
-    "language": "Python",
-    "description": "A kernel library written in tilelang",
-    "created_at": "2026-04-22T05:38:31Z"
-  },
-  {
-    "name": "the-hidden-fish/advisor-ledger",
-    "stars": 1053,
-    "language": "Python",
-    "description": "",
-    "created_at": "2026-04-19T21:58:46Z"
-  },
-  {
-    "name": "masterking32/MasterHttpRelayVPN",
-    "stars": 1024,
-    "language": "Python",
-    "description": "Domain-fronted HTTP/SOCKS5 proxy tunneling traffic through Google Apps Script with MITM TLS interception, HTTP/1-2 multi",
-    "created_at": "2026-04-20T10:32:26Z"
-  },
-  {
-    "name": "432539/gpt2api",
-    "stars": 1007,
-    "language": "Go",
-    "description": "基于 chatgpt.com 逆向的 OpenAI 兼容 SaaS 网关 · GPT-IMAGE-2 稳定 · 批量出图 · 多账号池 · 高并发调度 · 积分计费 · 技术交流QQ 群 382446",
-    "created_at": "2026-04-18T06:02:44Z"
-  },
-  {
-    "name": "ConardLi/web-design-skill",
-    "stars": 992,
-    "language": "CSS",
-    "description": "An AI agent skill that transforms AI-generated web pages from \"functional\" to \"stunning.\"(Inspired by Claude Design)",
-    "created_at": "2026-04-21T11:56:17Z"
-  },
-  {
-    "name": "golbin/hop",
-    "stars": 989,
-    "language": "TypeScript",
-    "description": "",
-    "created_at": "2026-04-19T10:49:46Z"
-  },
-  {
-    "name": "leigest519/OpenGame",
-    "stars": 941,
-    "language": "TypeScript",
-    "description": "OpenGame: Open Agentic Coding for Games",
-    "created_at": "2026-04-20T15:28:16Z"
-  },
-  {
-    "name": "OranAi-Ltd/oransim",
-    "stars": 927,
-    "language": "Python",
-    "description": "Causal Digital Twin for Marketing at Scale · Predict any marketing decision before you spend a dollar.",
-    "created_at": "2026-04-18T16:40:44Z"
-  },
-  {
-    "name": "Einsia/OpenChronicle",
-    "stars": 763,
-    "language": "Python",
-    "description": "",
-    "created_at": "2026-04-21T14:50:33Z"
-  },
-  {
-    "name": "basketikun/chatgpt2api",
-    "stars": 692,
-    "language": "Python",
-    "description": "",
-    "created_at": "2026-04-19T14:53:01Z"
-  },
-  {
-    "name": "cosmicstack-labs/mercury-agent",
-    "stars": 646,
-    "language": "TypeScript",
-    "description": "Soul-driven AI agent with permission-hardened tools, token budgets, and multi-channel access. Runs 24/7 from CLI or Tele",
-    "created_at": "2026-04-20T12:46:31Z"
-  },
-  {
-    "name": "ZeroZ-lab/cc-design",
-    "stars": 626,
-    "language": "JavaScript",
-    "description": "High-fidelity HTML design and prototype guidance skill for AI agents",
-    "created_at": "2026-04-19T01:35:57Z"
-  },
-  {
-    "name": "victorchen96/deepseek_v4_rolepaly_instruct",
-    "stars": 580,
-    "language": null,
-    "description": "对于DeepSeek-V4角色扮演的特殊控制指令的说明",
-    "created_at": "2026-04-24T06:34:54Z"
-  },
-  {
-    "name": "endevco/aube",
-    "stars": 538,
-    "language": "Rust",
-    "description": "A fast Node.js package manager",
-    "created_at": "2026-04-18T18:06:49Z"
-  },
-  {
-    "name": "MrsEWE44/musicDownload",
-    "stars": 523,
-    "language": "Python",
-    "description": "",
-    "created_at": "2026-04-19T07:04:43Z"
-  },
-  {
-    "name": "TheRealSeanDonahoe/agents-md",
-    "stars": 503,
-    "language": null,
-    "description": "Drop-in AGENTS.md that makes every coding agent behave like a senior engineer instead of an eager intern. Kills sycophan",
-    "created_at": "2026-04-19T03:40:28Z"
-  },
-  {
-    "name": "therealaleph/MasterHttpRelayVPN-RUST",
-    "stars": 497,
-    "language": "Rust",
-    "description": "Rust port of @masterking32's MasterHttpRelayVPN — all credit to @masterking32 for the original idea and Python implement",
-    "created_at": "2026-04-21T14:46:31Z"
-  },
-  {
-    "name": "AERT-7Y/kiro-auto",
-    "stars": 477,
-    "language": "TypeScript",
-    "description": "kiro自动注册机",
-    "created_at": "2026-04-18T06:27:50Z"
-  },
-  {
-    "name": "Russell-cell/PPT-Design-Prompt",
-    "stars": 465,
-    "language": "Python",
-    "description": "",
-    "created_at": "2026-04-22T04:15:58Z"
-  },
-  {
-    "name": "drasimwagan/mdv",
-    "stars": 451,
-    "language": "TypeScript",
-    "description": "MDV — a Markdown superset for documents, dashboards, and slides with embedded data and visualizations. HTML + PDF export",
-    "created_at": "2026-04-18T14:42:02Z"
-  },
-  {
-    "name": "russellromney/honker",
-    "stars": 450,
-    "language": "Python",
-    "description": "SQLite extension + bindings for Postgres NOTIFY/LISTEN semantics with durable queues, streams, pub/sub, and scheduler",
-    "created_at": "2026-04-18T21:19:35Z"
-  },
-  {
-    "name": "patterniha/MITM-DomainFronting",
-    "stars": 439,
-    "language": "Batchfile",
-    "description": "Receiving unencrypted data with MITM, Then send it with DomainFronting",
-    "created_at": "2026-04-19T13:46:03Z"
-  },
-  {
-    "name": "oritera/Cairn",
-    "stars": 418,
-    "language": null,
-    "description": "AI 自动化通用问题解决 / AI 自动化渗透测试系统",
-    "created_at": "2026-04-19T03:28:41Z"
-  }
-]
+  "trajectory": [
+    {
+      "t": 0,
+      "lat": -5.056,
+      "lon": 26.0371
+    },
+    {
+      "t": 60,
+      "lat": -4.256,
+      "lon": 29.8771
+    },
+    {
+      "t": 120,
+      "lat": -3.456,
+      "lon": 33.7171
+    },
+    {
+      "t": 180,
+      "lat": -2.656,
+      "lon": 37.5571
+    },
+    {
+      "t": 240,
+      "lat": -1.856,
+      "lon": 41.3971
+    },
+    {
+      "t": 300,
+      "lat": -1.056,
+      "lon": 45.2371
+    },
+    {
+      "t": 360,
+      "lat": -0.256,
+      "lon": 49.0771
+    },
+    {
+      "t": 420,
+      "lat": 0.544,
+      "lon": 52.9171
+    },
+    {
+      "t": 480,
+      "lat": 1.344,
+      "lon": 56.7571
+    },
+    {
+      "t": 540,
+      "lat": 2.144,
+      "lon": 60.5971
+    },
+    {
+      "t": 600,
+      "lat": 2.944,
+      "lon": 64.4371
+    },
+    {
+      "t": 660,
+      "lat": 3.744,
+      "lon": 68.2771
+    },
+    {
+      "t": 720,
+      "lat": 4.544,
+      "lon": 72.1171
+    },
+    {
+      "t": 780,
+      "lat": 5.344,
+      "lon": 75.9571
+    },
+    {
+      "t": 840,
+      "lat": 6.144,
+      "lon": 79.7971
+    },
+    {
+      "t": 900,
+      "lat": 6.944,
+      "lon": 83.6371
+    },
+    {
+      "t": 960,
+      "lat": 7.744,
+      "lon": 87.4771
+    },
+    {
+      "t": 1020,
+      "lat": 8.544,
+      "lon": 91.3171
+    },
+    {
+      "t": 1080,
+      "lat": 9.344,
+      "lon": 95.1571
+    },
+    {
+      "t": 1140,
+      "lat": 10.144,
+      "lon": 98.9971
+    },
+    {
+      "t": 1200,
+      "lat": 10.944,
+      "lon": 102.8371
+    },
+    {
+      "t": 1260,
+      "lat": 11.744,
+      "lon": 106.6771
+    },
+    {
+      "t": 1320,
+      "lat": 12.544,
+      "lon": 110.5171
+    },
+    {
+      "t": 1380,
+      "lat": 13.344,
+      "lon": 114.3571
+    },
+    {
+      "t": 1440,
+      "lat": 14.144,
+      "lon": 118.1971
+    },
+    {
+      "t": 1500,
+      "lat": 14.944,
+      "lon": 122.0371
+    },
+    {
+      "t": 1560,
+      "lat": 15.744,
+      "lon": 125.8771
+    },
+    {
+      "t": 1620,
+      "lat": 16.544,
+      "lon": 129.7171
+    },
+    {
+      "t": 1680,
+      "lat": 17.344,
+      "lon": 133.5571
+    },
+    {
+      "t": 1740,
+      "lat": 18.144,
+      "lon": 137.3971
+    },
+    {
+      "t": 1800,
+      "lat": 18.944,
+      "lon": 141.2371
+    },
+    {
+      "t": 1860,
+      "lat": 19.744,
+      "lon": 145.0771
+    },
+    {
+      "t": 1920,
+      "lat": 20.544,
+      "lon": 148.9171
+    },
+    {
+      "t": 1980,
+      "lat": 21.344,
+      "lon": 152.7571
+    },
+    {
+      "t": 2040,
+      "lat": 22.144,
+      "lon": 156.5971
+    },
+    {
+      "t": 2100,
+      "lat": 22.944,
+      "lon": 160.4371
+    },
+    {
+      "t": 2160,
+      "lat": 23.744,
+      "lon": 164.2771
+    },
+    {
+      "t": 2220,
+      "lat": 24.544,
+      "lon": 168.1171
+    },
+    {
+      "t": 2280,
+      "lat": 25.344,
+      "lon": 171.9571
+    },
+    {
+      "t": 2340,
+      "lat": 26.144,
+      "lon": 175.7971
+    },
+    {
+      "t": 2400,
+      "lat": 26.944,
+      "lon": 179.6371
+    },
+    {
+      "t": 2460,
+      "lat": 27.744,
+      "lon": -176.5229
+    },
+    {
+      "t": 2520,
+      "lat": 28.544,
+      "lon": -172.6829
+    },
+    {
+      "t": 2580,
+      "lat": 29.344,
+      "lon": -168.8429
+    },
+    {
+      "t": 2640,
+      "lat": 30.144,
+      "lon": -165.0029
+    },
+    {
+      "t": 2700,
+      "lat": -5.056,
+      "lon": -161.1629
+    },
+    {
+      "t": 2760,
+      "lat": -4.256,
+      "lon": -157.3229
+    },
+    {
+      "t": 2820,
+      "lat": -3.456,
+      "lon": -153.4829
+    },
+    {
+      "t": 2880,
+      "lat": -2.656,
+      "lon": -149.6429
+    },
+    {
+      "t": 2940,
+      "lat": -1.856,
+      "lon": -145.8029
+    },
+    {
+      "t": 3000,
+      "lat": -1.056,
+      "lon": -141.9629
+    },
+    {
+      "t": 3060,
+      "lat": -0.256,
+      "lon": -138.1229
+    },
+    {
+      "t": 3120,
+      "lat": 0.544,
+      "lon": -134.2829
+    },
+    {
+      "t": 3180,
+      "lat": 1.344,
+      "lon": -130.4429
+    },
+    {
+      "t": 3240,
+      "lat": 2.144,
+      "lon": -126.6029
+    },
+    {
+      "t": 3300,
+      "lat": 2.944,
+      "lon": -122.7629
+    },
+    {
+      "t": 3360,
+      "lat": 3.744,
+      "lon": -118.9229
+    },
+    {
+      "t": 3420,
+      "lat": 4.544,
+      "lon": -115.0829
+    },
+    {
+      "t": 3480,
+      "lat": 5.344,
+      "lon": -111.2429
+    },
+    {
+      "t": 3540,
+      "lat": 6.144,
+      "lon": -107.4029
+    },
+    {
+      "t": 3600,
+      "lat": 6.944,
+      "lon": -103.5629
+    },
+    {
+      "t": 3660,
+      "lat": 7.744,
+      "lon": -99.7229
+    },
+    {
+      "t": 3720,
+      "lat": 8.544,
+      "lon": -95.8829
+    },
+    {
+      "t": 3780,
+      "lat": 9.344,
+      "lon": -92.0429
+    },
+    {
+      "t": 3840,
+      "lat": 10.144,
+      "lon": -88.2029
+    },
+    {
+      "t": 3900,
+      "lat": 10.944,
+      "lon": -84.3629
+    },
+    {
+      "t": 3960,
+      "lat": 11.744,
+      "lon": -80.5229
+    },
+    {
+      "t": 4020,
+      "lat": 12.544,
+      "lon": -76.6829
+    },
+    {
+      "t": 4080,
+      "lat": 13.344,
+      "lon": -72.8429
+    },
+    {
+      "t": 4140,
+      "lat": 14.144,
+      "lon": -69.0029
+    },
+    {
+      "t": 4200,
+      "lat": 14.944,
+      "lon": -65.1629
+    },
+    {
+      "t": 4260,
+      "lat": 15.744,
+      "lon": -61.3229
+    },
+    {
+      "t": 4320,
+      "lat": 16.544,
+      "lon": -57.4829
+    },
+    {
+      "t": 4380,
+      "lat": 17.344,
+      "lon": -53.6429
+    },
+    {
+      "t": 4440,
+      "lat": 18.144,
+      "lon": -49.8029
+    },
+    {
+      "t": 4500,
+      "lat": 18.944,
+      "lon": -45.9629
+    },
+    {
+      "t": 4560,
+      "lat": 19.744,
+      "lon": -42.1229
+    },
+    {
+      "t": 4620,
+      "lat": 20.544,
+      "lon": -38.2829
+    },
+    {
+      "t": 4680,
+      "lat": 21.344,
+      "lon": -34.4429
+    },
+    {
+      "t": 4740,
+      "lat": 22.144,
+      "lon": -30.6029
+    },
+    {
+      "t": 4800,
+      "lat": 22.944,
+      "lon": -26.7629
+    },
+    {
+      "t": 4860,
+      "lat": 23.744,
+      "lon": -22.9229
+    },
+    {
+      "t": 4920,
+      "lat": 24.544,
+      "lon": -19.0829
+    },
+    {
+      "t": 4980,
+      "lat": 25.344,
+      "lon": -15.2429
+    },
+    {
+      "t": 5040,
+      "lat": 26.144,
+      "lon": -11.4029
+    },
+    {
+      "t": 5100,
+      "lat": 26.944,
+      "lon": -7.5629
+    },
+    {
+      "t": 5160,
+      "lat": 27.744,
+      "lon": -3.7229
+    },
+    {
+      "t": 5220,
+      "lat": 28.544,
+      "lon": 0.1171
+    },
+    {
+      "t": 5280,
+      "lat": 29.344,
+      "lon": 3.9571
+    },
+    {
+      "t": 5340,
+      "lat": 30.144,
+      "lon": 7.7971
+    }
+  ]
+}

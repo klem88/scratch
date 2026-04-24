@@ -2,384 +2,302 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Constellations of a Coding Week</title>
-<meta name="description" content="GitHub trending repositories from April 2026, rendered as a stellar constellation where brightness encodes stars and language tints the hue.">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<title>Whispers Across the Turning Sphere</title>
+<meta name="description" content="The ISS traces luminous arcs across an unfurled world, each orbit a breath.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
 <style>
-  html, body {
-    margin: 0; padding: 0; background: #07070f; overflow: hidden;
-    font-family: 'Space Grotesk', sans-serif; color: #e8e8f0;
-    width: 100%; height: 100%;
-  }
-  canvas { display: block; position: absolute; top: 0; left: 0; }
-  .overlay {
-    position: absolute; top: 24px; left: 28px; z-index: 10;
-    pointer-events: none; max-width: 400px;
-  }
-  .overlay h1 {
-    font-size: 20px; font-weight: 600; margin: 0 0 6px 0;
-    letter-spacing: 0.02em; color: #f4f0e8;
-    text-shadow: 0 0 18px rgba(255, 200, 120, 0.35);
-  }
-  .overlay p {
-    margin: 0; font-size: 11px; font-family: 'JetBrains Mono', monospace;
-    color: rgba(220, 220, 240, 0.45); letter-spacing: 0.08em; text-transform: uppercase;
-  }
-  .legend {
-    position: absolute; bottom: 24px; left: 28px; z-index: 10;
-    font-family: 'JetBrains Mono', monospace; font-size: 10px;
-    color: rgba(220, 220, 240, 0.55); letter-spacing: 0.05em;
-  }
-  .legend .row { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
-  .legend .dot { width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 8px currentColor; }
-  .tooltip {
-    position: absolute; pointer-events: none; z-index: 20;
-    background: rgba(15, 15, 25, 0.92); border: 1px solid rgba(255,255,255,0.12);
-    padding: 10px 12px; border-radius: 4px; font-size: 11px;
-    font-family: 'JetBrains Mono', monospace; color: #e8e8f0;
-    backdrop-filter: blur(6px); max-width: 320px;
-    opacity: 0; transition: opacity 0.18s;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
-  }
-  .tooltip .name { color: #ffd89a; font-weight: 400; margin-bottom: 4px; }
-  .tooltip .stars { color: #9ae6ff; }
-  .tooltip .lang { color: #c8a2ff; }
-  .tooltip .desc { color: rgba(220,220,240,0.7); margin-top: 6px; line-height: 1.5; font-family: 'Space Grotesk', sans-serif; font-size: 11px; }
+  html,body{margin:0;padding:0;background:#07070f;overflow:hidden;font-family:'Space Grotesk',sans-serif;color:#d8e0ff;}
+  canvas{display:block;width:100vw;height:100vh;}
+  .overlay{position:fixed;pointer-events:none;z-index:10;}
+  .title{top:28px;left:34px;}
+  .title h1{margin:0;font-weight:300;font-size:22px;letter-spacing:0.18em;color:#eaf0ff;text-transform:uppercase;}
+  .title p{margin:6px 0 0;font-size:11px;letter-spacing:0.28em;color:#6d7aa8;font-family:'JetBrains Mono',monospace;text-transform:uppercase;}
+  .stats{bottom:28px;left:34px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#7a88b8;letter-spacing:0.12em;}
+  .stats .row{margin:4px 0;}
+  .stats .val{color:#7ee0ff;}
+  .legend{bottom:28px;right:34px;font-family:'JetBrains Mono',monospace;font-size:10px;color:#6d7aa8;letter-spacing:0.2em;text-align:right;text-transform:uppercase;}
+  .legend span{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:8px;vertical-align:middle;box-shadow:0 0 10px currentColor;}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<div class="overlay">
-  <h1>Constellations of a Coding Week</h1>
-  <p>GitHub Trending · April 18–24, 2026</p>
+<div class="overlay title">
+  <h1>Whispers Across the Turning Sphere</h1>
+  <p>ISS Position Tracker · 24 April 2026</p>
 </div>
-<div class="legend" id="legend"></div>
-<div class="tooltip" id="tip"></div>
+<div class="overlay stats">
+  <div class="row">LAT <span class="val" id="latv">—</span></div>
+  <div class="row">LON <span class="val" id="lonv">—</span></div>
+  <div class="row">ALT <span class="val">408 KM</span></div>
+  <div class="row">VEL <span class="val">7.66 KM/S</span></div>
+</div>
+<div class="overlay legend">
+  Trajectory <span style="background:#6ee7ff;color:#6ee7ff"></span><br>
+  Station <span style="background:#ffb86b;color:#ffb86b"></span>
+</div>
 <script>
-const DATA = [{"name":"kyegomez/OpenMythos","stars":10061,"language":"Python","description":"A theoretical reconstruction of the Claude Mythos architecture, built from first principles using the available research","created_at":"2026-04-18T12:57:52Z"},{"name":"alchaincyf/huashu-design","stars":6044,"language":"HTML","description":"Huashu Design · HTML-native design skill for Claude Code · Claude Code 里 HTML 原生的设计 skill · 高保真原型 / 幻灯片 / 动画 + 20 设计哲学 +","created_at":"2026-04-19T14:42:06Z"},{"name":"EvoLinkAI/awesome-gpt-image-2-prompts","stars":3199,"language":"Python","description":"Curated GPT-Image-2 prompts fot the Openai API：image examples across portraits, posters, UI mockups, character sheets, a","created_at":"2026-04-18T11:22:14Z"},{"name":"tw93/Kami","stars":3036,"language":"HTML","description":"👩‍🚒 Good content deserves good paper.","created_at":"2026-04-20T16:35:19Z"},{"name":"OpenCoworkAI/open-codesign","stars":2155,"language":"TypeScript","description":"Open-source Claude Design alternative. One-click import your Claude Code / Codex API key. Prompt → prototype / slides / ","created_at":"2026-04-18T03:14:33Z"},{"name":"op7418/guizang-ppt-skill","stars":1813,"language":"HTML","description":"A Claude Code Skill that turns prompts into horizontal-swipe magazine-style HTML decks — 10 layouts, 5 curated themes, W","created_at":"2026-04-23T13:23:07Z"},{"name":"VoltAgent/awesome-claude-design","stars":1505,"language":null,"description":"Awesome Claude Design: 68 ready-to-use design system inspirations in DESIGN.md format. Drop one in, scaffold a full UI i","created_at":"2026-04-18T06:40:04Z"},{"name":"deepseek-ai/TileKernels","stars":1060,"language":"Python","description":"A kernel library written in tilelang","created_at":"2026-04-22T05:38:31Z"},{"name":"the-hidden-fish/advisor-ledger","stars":1053,"language":"Python","description":"","created_at":"2026-04-19T21:58:46Z"},{"name":"masterking32/MasterHttpRelayVPN","stars":1024,"language":"Python","description":"Domain-fronted HTTP/SOCKS5 proxy tunneling traffic through Google Apps Script with MITM TLS interception, HTTP/1-2 multi","created_at":"2026-04-20T10:32:26Z"},{"name":"432539/gpt2api","stars":1007,"language":"Go","description":"基于 chatgpt.com 逆向的 OpenAI 兼容 SaaS 网关 · GPT-IMAGE-2 稳定 · 批量出图 · 多账号池 · 高并发调度 · 积分计费 · 技术交流QQ 群 382446","created_at":"2026-04-18T06:02:44Z"},{"name":"ConardLi/web-design-skill","stars":992,"language":"CSS","description":"An AI agent skill that transforms AI-generated web pages from \"functional\" to \"stunning.\"(Inspired by Claude Design)","created_at":"2026-04-21T11:56:17Z"},{"name":"golbin/hop","stars":989,"language":"TypeScript","description":"","created_at":"2026-04-19T10:49:46Z"},{"name":"leigest519/OpenGame","stars":941,"language":"TypeScript","description":"OpenGame: Open Agentic Coding for Games","created_at":"2026-04-20T15:28:16Z"},{"name":"OranAi-Ltd/oransim","stars":927,"language":"Python","description":"Causal Digital Twin for Marketing at Scale · Predict any marketing decision before you spend a dollar.","created_at":"2026-04-18T16:40:44Z"},{"name":"Einsia/OpenChronicle","stars":763,"language":"Python","description":"","created_at":"2026-04-21T14:50:33Z"},{"name":"basketikun/chatgpt2api","stars":692,"language":"Python","description":"","created_at":"2026-04-19T14:53:01Z"},{"name":"cosmicstack-labs/mercury-agent","stars":646,"language":"TypeScript","description":"Soul-driven AI agent with permission-hardened tools, token budgets, and multi-channel access. Runs 24/7 from CLI or Tele","created_at":"2026-04-20T12:46:31Z"},{"name":"ZeroZ-lab/cc-design","stars":626,"language":"JavaScript","description":"High-fidelity HTML design and prototype guidance skill for AI agents","created_at":"2026-04-19T01:35:57Z"},{"name":"victorchen96/deepseek_v4_rolepaly_instruct","stars":580,"language":null,"description":"对于DeepSeek-V4角色扮演的特殊控制指令的说明","created_at":"2026-04-24T06:34:54Z"},{"name":"endevco/aube","stars":538,"language":"Rust","description":"A fast Node.js package manager","created_at":"2026-04-18T18:06:49Z"},{"name":"MrsEWE44/musicDownload","stars":523,"language":"Python","description":"","created_at":"2026-04-19T07:04:43Z"},{"name":"TheRealSeanDonahoe/agents-md","stars":503,"language":null,"description":"Drop-in AGENTS.md that makes every coding agent behave like a senior engineer instead of an eager intern. Kills sycophan","created_at":"2026-04-19T03:40:28Z"},{"name":"therealaleph/MasterHttpRelayVPN-RUST","stars":497,"language":"Rust","description":"Rust port of @masterking32's MasterHttpRelayVPN — all credit to @masterking32 for the original idea and Python implement","created_at":"2026-04-21T14:46:31Z"},{"name":"AERT-7Y/kiro-auto","stars":477,"language":"TypeScript","description":"kiro自动注册机","created_at":"2026-04-18T06:27:50Z"},{"name":"Russell-cell/PPT-Design-Prompt","stars":465,"language":"Python","description":"","created_at":"2026-04-22T04:15:58Z"},{"name":"drasimwagan/mdv","stars":451,"language":"TypeScript","description":"MDV — a Markdown superset for documents, dashboards, and slides with embedded data and visualizations. HTML + PDF export","created_at":"2026-04-18T14:42:02Z"},{"name":"russellromney/honker","stars":450,"language":"Python","description":"SQLite extension + bindings for Postgres NOTIFY/LISTEN semantics with durable queues, streams, pub/sub, and scheduler","created_at":"2026-04-18T21:19:35Z"},{"name":"patterniha/MITM-DomainFronting","stars":439,"language":"Batchfile","description":"Receiving unencrypted data with MITM, Then send it with DomainFronting","created_at":"2026-04-19T13:46:03Z"},{"name":"oritera/Cairn","stars":418,"language":null,"description":"AI 自动化通用问题解决 / AI 自动化渗透测试系统","created_at":"2026-04-19T03:28:41Z"}];
+const DATA = {"current":{"lat":12.944,"lon":-153.9629},"trajectory":[{"t":0,"lat":-5.056,"lon":26.0371},{"t":60,"lat":-4.256,"lon":29.8771},{"t":120,"lat":-3.456,"lon":33.7171},{"t":180,"lat":-2.656,"lon":37.5571},{"t":240,"lat":-1.856,"lon":41.3971},{"t":300,"lat":-1.056,"lon":45.2371},{"t":360,"lat":-0.256,"lon":49.0771},{"t":420,"lat":0.544,"lon":52.9171},{"t":480,"lat":1.344,"lon":56.7571},{"t":540,"lat":2.144,"lon":60.5971},{"t":600,"lat":2.944,"lon":64.4371},{"t":660,"lat":3.744,"lon":68.2771},{"t":720,"lat":4.544,"lon":72.1171},{"t":780,"lat":5.344,"lon":75.9571},{"t":840,"lat":6.144,"lon":79.7971},{"t":900,"lat":6.944,"lon":83.6371},{"t":960,"lat":7.744,"lon":87.4771},{"t":1020,"lat":8.544,"lon":91.3171},{"t":1080,"lat":9.344,"lon":95.1571},{"t":1140,"lat":10.144,"lon":98.9971},{"t":1200,"lat":10.944,"lon":102.8371},{"t":1260,"lat":11.744,"lon":106.6771},{"t":1320,"lat":12.544,"lon":110.5171},{"t":1380,"lat":13.344,"lon":114.3571},{"t":1440,"lat":14.144,"lon":118.1971},{"t":1500,"lat":14.944,"lon":122.0371},{"t":1560,"lat":15.744,"lon":125.8771},{"t":1620,"lat":16.544,"lon":129.7171},{"t":1680,"lat":17.344,"lon":133.5571},{"t":1740,"lat":18.144,"lon":137.3971},{"t":1800,"lat":18.944,"lon":141.2371},{"t":1860,"lat":19.744,"lon":145.0771},{"t":1920,"lat":20.544,"lon":148.9171},{"t":1980,"lat":21.344,"lon":152.7571},{"t":2040,"lat":22.144,"lon":156.5971},{"t":2100,"lat":22.944,"lon":160.4371},{"t":2160,"lat":23.744,"lon":164.2771},{"t":2220,"lat":24.544,"lon":168.1171},{"t":2280,"lat":25.344,"lon":171.9571},{"t":2340,"lat":26.144,"lon":175.7971},{"t":2400,"lat":26.944,"lon":179.6371},{"t":2460,"lat":27.744,"lon":-176.5229},{"t":2520,"lat":28.544,"lon":-172.6829},{"t":2580,"lat":29.344,"lon":-168.8429},{"t":2640,"lat":30.144,"lon":-165.0029},{"t":2700,"lat":-5.056,"lon":-161.1629},{"t":2760,"lat":-4.256,"lon":-157.3229},{"t":2820,"lat":-3.456,"lon":-153.4829},{"t":2880,"lat":-2.656,"lon":-149.6429},{"t":2940,"lat":-1.856,"lon":-145.8029},{"t":3000,"lat":-1.056,"lon":-141.9629},{"t":3060,"lat":-0.256,"lon":-138.1229},{"t":3120,"lat":0.544,"lon":-134.2829},{"t":3180,"lat":1.344,"lon":-130.4429},{"t":3240,"lat":2.144,"lon":-126.6029},{"t":3300,"lat":2.944,"lon":-122.7629},{"t":3360,"lat":3.744,"lon":-118.9229},{"t":3420,"lat":4.544,"lon":-115.0829},{"t":3480,"lat":5.344,"lon":-111.2429},{"t":3540,"lat":6.144,"lon":-107.4029},{"t":3600,"lat":6.944,"lon":-103.5629},{"t":3660,"lat":7.744,"lon":-99.7229},{"t":3720,"lat":8.544,"lon":-95.8829},{"t":3780,"lat":9.344,"lon":-92.0429},{"t":3840,"lat":10.144,"lon":-88.2029},{"t":3900,"lat":10.944,"lon":-84.3629},{"t":3960,"lat":11.744,"lon":-80.5229},{"t":4020,"lat":12.544,"lon":-76.6829},{"t":4080,"lat":13.344,"lon":-72.8429},{"t":4140,"lat":14.144,"lon":-69.0029},{"t":4200,"lat":14.944,"lon":-65.1629},{"t":4260,"lat":15.744,"lon":-61.3229},{"t":4320,"lat":16.544,"lon":-57.4829},{"t":4380,"lat":17.344,"lon":-53.6429},{"t":4440,"lat":18.144,"lon":-49.8029},{"t":4500,"lat":18.944,"lon":-45.9629},{"t":4560,"lat":19.744,"lon":-42.1229},{"t":4620,"lat":20.544,"lon":-38.2829},{"t":4680,"lat":21.344,"lon":-34.4429},{"t":4740,"lat":22.144,"lon":-30.6029},{"t":4800,"lat":22.944,"lon":-26.7629},{"t":4860,"lat":23.744,"lon":-22.9229},{"t":4920,"lat":24.544,"lon":-19.0829},{"t":4980,"lat":25.344,"lon":-15.2429},{"t":5040,"lat":26.144,"lon":-11.4029},{"t":5100,"lat":26.944,"lon":-7.5629},{"t":5160,"lat":27.744,"lon":-3.7229},{"t":5220,"lat":28.544,"lon":0.1171},{"t":5280,"lat":29.344,"lon":3.9571},{"t":5340,"lat":30.144,"lon":7.7971}]};
 
-// --- seeded RNG ---
-let seed = 20260424;
-function rand() {
-  seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5;
-  return ((seed >>> 0) % 100000) / 100000;
+const cvs=document.getElementById('c'),ctx=cvs.getContext('2d');
+let W,H,DPR=window.devicePixelRatio||1;
+function resize(){W=cvs.clientWidth=window.innerWidth;H=cvs.clientHeight=window.innerHeight;cvs.width=W*DPR;cvs.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);}
+window.addEventListener('resize',resize);resize();
+
+// seeded rng
+function xors(s){return function(){s^=s<<13;s^=s>>>17;s^=s<<5;return((s>>>0)/4294967296);}}
+const rand=xors(20260424);
+
+const easeOutCubic=t=>1-Math.pow(1-t,3);
+const easeInOutCubic=t=>t<0.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+
+// map projection (equirectangular) in a centered rect
+function mapRect(){
+  const pad=80;
+  const maxW=W-pad*2, maxH=H-pad*2-60;
+  let mw=maxW, mh=mw/2;
+  if(mh>maxH){mh=maxH;mw=mh*2;}
+  return {x:(W-mw)/2,y:(H-mh)/2+10,w:mw,h:mh};
+}
+function proj(lat,lon,R){
+  return {x:R.x+(lon+180)/360*R.w, y:R.y+(90-lat)/180*R.h};
 }
 
-const canvas = document.getElementById('c');
-const ctx = canvas.getContext('2d');
-const tip = document.getElementById('tip');
-let W, H, DPR;
+// generate stars
+const stars=[];
+for(let i=0;i<220;i++){stars.push({x:rand()*W,y:rand()*H,r:rand()*1.2+0.2,p:rand()*Math.PI*2,s:0.3+rand()*0.9});}
 
-function resize() {
-  DPR = Math.min(window.devicePixelRatio || 1, 2);
-  W = window.innerWidth; H = window.innerHeight;
-  canvas.width = W * DPR; canvas.height = H * DPR;
-  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-}
-window.addEventListener('resize', () => { resize(); layout(); });
-resize();
-
-// --- language palette ---
-const LANG_COLORS = {
-  'Python':     '#6bb8ff',
-  'TypeScript': '#8b9cff',
-  'JavaScript': '#ffd86b',
-  'HTML':       '#ff9a6b',
-  'CSS':        '#c58aff',
-  'Go':         '#6bf5d4',
-  'Rust':       '#ff7a5c',
-  'Batchfile':  '#a8a8b8',
-  'Unknown':    '#d8d8e8'
-};
-function langColor(l) { return LANG_COLORS[l || 'Unknown'] || '#d8d8e8'; }
-
-// --- process data ---
-// Group by day created
-const days = ['2026-04-18','2026-04-19','2026-04-20','2026-04-21','2026-04-22','2026-04-23','2026-04-24'];
-const dayLabels = ['Apr 18','Apr 19','Apr 20','Apr 21','Apr 22','Apr 23','Apr 24'];
-
-const items = DATA.map((d, i) => ({
-  ...d,
-  day: d.created_at.substring(0, 10),
-  lang: d.language || 'Unknown',
-  idx: i
-}));
-const maxStars = Math.max(...items.map(d => d.stars));
-const minStars = Math.min(...items.map(d => d.stars));
-
-// sort within each day by stars descending
-const byDay = days.map(day => items.filter(x => x.day === day).sort((a,b) => b.stars - a.stars));
-
-let stars = [];
-function layout() {
-  stars = [];
-  const marginTop = 110;
-  const marginBottom = 90;
-  const marginLeft = 90;
-  const marginRight = 60;
-  const plotW = W - marginLeft - marginRight;
-  const plotH = H - marginTop - marginBottom;
-  
-  // star size from stars count (log scale)
-  const logMin = Math.log(minStars);
-  const logMax = Math.log(maxStars);
-  
-  byDay.forEach((dayItems, di) => {
-    const cx = marginLeft + (plotW * (di + 0.5) / days.length);
-    dayItems.forEach((item, ii) => {
-      const logV = Math.log(item.stars);
-      const norm = (logV - logMin) / (logMax - logMin); // 0..1
-      // radius for visual
-      const r = 3 + norm * 22;
-      // vertical position: higher stars at top
-      const y = marginTop + (1 - norm) * plotH * 0.75 + (ii * 8);
-      // horizontal jitter
-      seed = 1000 + di * 37 + ii * 13;
-      const jx = (rand() - 0.5) * 70;
-      const x = cx + jx;
-      stars.push({
-        ...item,
-        x, y, r, norm,
-        color: langColor(item.lang),
-        dayIdx: di,
-        orderInDay: ii,
-        twinkle: rand() * Math.PI * 2,
-        twinkleSpeed: 0.5 + rand() * 1.2,
-        appearDelay: di * 250 + ii * 60 + rand() * 100
-      });
-    });
-  });
-}
-layout();
-
-// background stars (ambient)
-const bgStars = [];
-seed = 42;
-for (let i = 0; i < 180; i++) {
-  bgStars.push({
-    x: rand() * 1600, y: rand() * 1000,
-    r: rand() * 1.2 + 0.2,
-    tw: rand() * Math.PI * 2,
-    speed: 0.3 + rand() * 0.8
-  });
-}
-
-function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
-function easeInOutCubic(t) { return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2; }
-
-const t0 = performance.now();
-const ENTRANCE = 3800;
-
-let mouseX = -1, mouseY = -1;
-canvas.addEventListener('mousemove', e => {
-  mouseX = e.clientX; mouseY = e.clientY;
-  let found = null, bestD = 30;
-  for (const s of stars) {
-    const dx = s.x - mouseX, dy = s.y - mouseY;
-    const d = Math.sqrt(dx*dx + dy*dy);
-    if (d < Math.max(s.r + 6, bestD)) { bestD = d; found = s; }
+// segment trajectory by lon wrap
+function buildSegments(traj){
+  const segs=[];let cur=[traj[0]];
+  for(let i=1;i<traj.length;i++){
+    if(Math.abs(traj[i].lon-traj[i-1].lon)>180 || Math.abs(traj[i].lat-traj[i-1].lat)>40){
+      segs.push(cur);cur=[traj[i]];
+    } else cur.push(traj[i]);
   }
-  if (found) {
-    tip.style.opacity = '1';
-    tip.style.left = (mouseX + 14) + 'px';
-    tip.style.top = (mouseY + 14) + 'px';
-    tip.innerHTML = `
-      <div class="name">★ ${found.name}</div>
-      <div class="stars">${found.stars.toLocaleString()} stars</div>
-      <div class="lang">${found.lang}</div>
-      ${found.description ? `<div class="desc">${found.description.substring(0,140)}${found.description.length>140?'…':''}</div>` : ''}
-    `;
-  } else {
-    tip.style.opacity = '0';
-  }
-});
-canvas.addEventListener('mouseleave', () => { mouseX = -1; tip.style.opacity = '0'; });
+  segs.push(cur);return segs;
+}
 
-function drawAxis(t) {
-  const marginTop = 110, marginBottom = 90, marginLeft = 90, marginRight = 60;
-  const plotW = W - marginLeft - marginRight;
-  
-  // horizontal axis line
-  const axisAlpha = Math.min(1, t / 800);
-  ctx.strokeStyle = `rgba(180, 180, 220, ${0.15 * axisAlpha})`;
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(marginLeft - 10, H - marginBottom + 20);
-  ctx.lineTo(W - marginRight + 10, H - marginBottom + 20);
-  ctx.stroke();
-  
-  ctx.font = '10px "JetBrains Mono", monospace';
-  ctx.textAlign = 'center';
-  days.forEach((d, i) => {
-    const cx = marginLeft + (plotW * (i + 0.5) / days.length);
-    const labelT = Math.max(0, Math.min(1, (t - 400 - i * 200) / 600));
-    const a = easeOutCubic(labelT);
-    ctx.fillStyle = `rgba(200, 200, 230, ${0.55 * a})`;
-    ctx.fillText(dayLabels[i], cx, H - marginBottom + 42);
-    // tick
-    ctx.strokeStyle = `rgba(180, 180, 220, ${0.2 * a})`;
-    ctx.beginPath();
-    ctx.moveTo(cx, H - marginBottom + 20);
-    ctx.lineTo(cx, H - marginBottom + 26);
-    ctx.stroke();
-  });
-  
-  // y-axis label
+// compute total length for draw progress across segments
+function segLen(seg,R){
+  let total=0,lens=[0];
+  for(let i=1;i<seg.length;i++){
+    const a=proj(seg[i-1].lat,seg[i-1].lon,R);
+    const b=proj(seg[i].lat,seg[i].lon,R);
+    total+=Math.hypot(b.x-a.x,b.y-a.y);
+    lens.push(total);
+  }
+  return{total,lens};
+}
+
+const segments=buildSegments(DATA.trajectory);
+
+// simple world outline via grid graticule + continent suggestive noise blobs using deterministic points
+const continentDots=[];
+(function(){
+  // scatter dots biased to form continent shapes — purely decorative using seeded rng
+  // place dots where landmass roughly exists via coarse mask
+  const mask=[
+    // [latMin,latMax,lonMin,lonMax,density]
+    [10,70,-170,-50,0.6],   // N America
+    [-55,12,-82,-35,0.55],  // S America
+    [35,72,-12,40,0.6],     // Europe
+    [-35,37,-18,52,0.7],    // Africa
+    [5,75,40,180,0.65],     // Asia
+    [-45,-10,110,155,0.5],  // Australia
+    [-85,-65,-180,180,0.3], // Antarctica
+  ];
+  for(const m of mask){
+    const n=Math.floor((m[1]-m[0])*(m[3]-m[2])*0.08*m[4]);
+    for(let i=0;i<n;i++){
+      const la=m[0]+rand()*(m[1]-m[0]);
+      const lo=m[2]+rand()*(m[3]-m[2]);
+      continentDots.push({lat:la,lon:lo,j:rand()});
+    }
+  }
+})();
+
+const t0=performance.now();
+const DUR_MAP=1400, DUR_PATH=3500, DUR_STATION=800;
+
+function drawFrame(now){
+  const t=now-t0;
+  ctx.fillStyle='#07070f';ctx.fillRect(0,0,W,H);
+
+  // stars with shimmer
+  for(const s of stars){
+    const a=0.3+0.5*Math.sin(now*0.001*s.s+s.p);
+    ctx.globalAlpha=a*0.9;
+    ctx.fillStyle='#cfd8ff';
+    ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();
+  }
+  ctx.globalAlpha=1;
+
+  const R=mapRect();
+
+  // frame glow
+  const gp=easeOutCubic(Math.min(1,t/DUR_MAP));
   ctx.save();
-  ctx.translate(30, H / 2);
-  ctx.rotate(-Math.PI / 2);
-  ctx.fillStyle = `rgba(200, 200, 230, ${0.35 * axisAlpha})`;
-  ctx.textAlign = 'center';
-  ctx.font = '10px "JetBrains Mono", monospace';
-  ctx.fillText('← more stars · fewer stars →', 0, 0);
+  ctx.strokeStyle='rgba(110,231,255,'+(0.08*gp)+')';
+  ctx.lineWidth=1;
+  ctx.strokeRect(R.x,R.y,R.w,R.h);
   ctx.restore();
-}
 
-function drawBgStars(time) {
-  for (const b of bgStars) {
-    const tw = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(time * 0.001 * b.speed + b.tw));
-    ctx.fillStyle = `rgba(200, 210, 255, ${0.15 * tw})`;
-    const x = (b.x % W), y = (b.y % H);
-    ctx.beginPath();
-    ctx.arc(x, y, b.r, 0, Math.PI * 2);
-    ctx.fill();
+  // graticule — animate in
+  ctx.save();
+  ctx.strokeStyle='rgba(80,110,180,'+(0.18*gp)+')';
+  ctx.lineWidth=0.5;
+  for(let lo=-180;lo<=180;lo+=30){
+    const p1=proj(-90,lo,R),p2=proj(90,lo,R);
+    ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.stroke();
   }
-}
+  for(let la=-60;la<=60;la+=30){
+    const p1=proj(la,-180,R),p2=proj(la,180,R);
+    ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.stroke();
+  }
+  // equator brighter
+  ctx.strokeStyle='rgba(110,231,255,'+(0.3*gp)+')';
+  const e1=proj(0,-180,R),e2=proj(0,180,R);
+  ctx.beginPath();ctx.moveTo(e1.x,e1.y);ctx.lineTo(e2.x,e2.y);ctx.stroke();
+  ctx.restore();
 
-function draw(now) {
-  const elapsed = now - t0;
-  ctx.clearRect(0, 0, W, H);
-  
-  // subtle background vignette
-  const grad = ctx.createRadialGradient(W/2, H/2, 0, W/2, H/2, Math.max(W,H)*0.7);
-  grad.addColorStop(0, 'rgba(20, 20, 40, 0.3)');
-  grad.addColorStop(1, 'rgba(5, 5, 12, 0.0)');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, W, H);
-  
-  drawBgStars(now);
-  drawAxis(elapsed);
-  
-  // draw connecting arcs between consecutive days (subtle)
-  const arcsAlpha = Math.min(1, Math.max(0, (elapsed - 2200) / 1200));
-  if (arcsAlpha > 0) {
-    ctx.save();
-    ctx.lineWidth = 0.6;
-    for (let di = 0; di < days.length - 1; di++) {
-      const a = byDay[di][0];
-      const b = byDay[di+1] && byDay[di+1][0];
-      if (!a || !b) continue;
-      const sa = stars.find(s => s.name === a.name);
-      const sb = stars.find(s => s.name === b.name);
-      if (!sa || !sb) continue;
-      const g = ctx.createLinearGradient(sa.x, sa.y, sb.x, sb.y);
-      g.addColorStop(0, `rgba(255, 220, 160, ${0.35 * arcsAlpha})`);
-      g.addColorStop(1, `rgba(255, 220, 160, ${0.35 * arcsAlpha})`);
-      ctx.strokeStyle = g;
-      ctx.beginPath();
-      const mx = (sa.x + sb.x) / 2;
-      const my = Math.min(sa.y, sb.y) - 30;
-      ctx.moveTo(sa.x, sa.y);
-      ctx.quadraticCurveTo(mx, my, sb.x, sb.y);
-      ctx.stroke();
-    }
-    ctx.restore();
+  // continents as dotted landmasses (wave-in)
+  for(const d of continentDots){
+    const appear=Math.min(1,Math.max(0,(t-200-d.j*DUR_MAP)/600));
+    if(appear<=0)continue;
+    const e=easeOutCubic(appear);
+    const p=proj(d.lat,d.lon,R);
+    const pulse=0.6+0.4*Math.sin(now*0.0008+d.j*6);
+    ctx.fillStyle='rgba(130,160,220,'+(0.32*e*pulse)+')';
+    ctx.beginPath();ctx.arc(p.x,p.y,0.9,0,Math.PI*2);ctx.fill();
   }
-  
-  // draw stars
-  for (const s of stars) {
-    const localT = elapsed - s.appearDelay;
-    if (localT < 0) continue;
-    const appearT = Math.min(1, localT / 900);
-    const alpha = easeOutCubic(appearT);
-    
-    // ambient twinkle/pulse
-    const ambient = 0.85 + 0.15 * Math.sin(now * 0.001 * s.twinkleSpeed + s.twinkle);
-    
-    // hover check
-    let hover = false;
-    if (mouseX > 0) {
-      const dx = s.x - mouseX, dy = s.y - mouseY;
-      if (Math.sqrt(dx*dx + dy*dy) < Math.max(s.r + 6, 30)) hover = true;
-    }
-    
-    const r = s.r * (0.3 + 0.7 * easeOutCubic(appearT)) * (hover ? 1.25 : 1) * ambient;
-    
-    // outer glow
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    const glowR = r * 4.5;
-    const gg = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, glowR);
-    gg.addColorStop(0, s.color + 'cc');
-    gg.addColorStop(0.3, s.color + '44');
-    gg.addColorStop(1, s.color + '00');
-    ctx.fillStyle = gg;
-    ctx.beginPath();
-    ctx.arc(s.x, s.y, glowR, 0, Math.PI * 2);
-    ctx.fill();
-    
-    // core
-    ctx.shadowBlur = 18;
-    ctx.shadowColor = s.color;
-    ctx.fillStyle = '#fff';
-    ctx.beginPath();
-    ctx.arc(s.x, s.y, r * 0.5, 0, Math.PI * 2);
-    ctx.fill();
-    
-    // colored halo
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = s.color;
-    ctx.globalAlpha = alpha * 0.7;
-    ctx.beginPath();
-    ctx.arc(s.x, s.y, r * 0.85, 0, Math.PI * 2);
-    ctx.fill();
-    
-    // 4-point star spikes for bright stars
-    if (s.norm > 0.55 && appearT > 0.6) {
-      ctx.globalAlpha = alpha * 0.5 * ambient;
-      ctx.strokeStyle = s.color;
-      ctx.lineWidth = 0.8;
-      const spike = r * 3.2;
+
+  // trajectory draw — staged after map
+  const pathStart=DUR_MAP*0.55;
+  const pathT=Math.max(0,t-pathStart);
+  const pathProg=Math.min(1,pathT/DUR_PATH);
+  const ep=easeInOutCubic(pathProg);
+
+  // total length across all segs
+  let totalAll=0;const segInfo=segments.map(s=>{const i=segLen(s,R);totalAll+=i.total;return i;});
+  const targetLen=totalAll*ep;
+
+  let consumed=0;
+  ctx.save();
+  for(let si=0;si<segments.length;si++){
+    const seg=segments[si],info=segInfo[si];
+    if(consumed>=targetLen)break;
+    const segTarget=Math.min(info.total,targetLen-consumed);
+    // glow pass + sharp pass
+    for(let pass=0;pass<2;pass++){
       ctx.beginPath();
-      ctx.moveTo(s.x - spike, s.y); ctx.lineTo(s.x + spike, s.y);
-      ctx.moveTo(s.x, s.y - spike); ctx.lineTo(s.x, s.y + spike);
-      ctx.stroke();
-    }
-    
-    ctx.restore();
-    
-    // label for top stars
-    if (s.norm > 0.55 && appearT > 0.7) {
-      const labelAlpha = easeOutCubic(Math.min(1, (localT - 600) / 800)) * alpha;
-      if (labelAlpha > 0) {
-        ctx.save();
-        ctx.globalAlpha = labelAlpha * (hover ? 1 : 0.75);
-        ctx.font = (hover ? '600 ' : '400 ') + '11px "Space Grotesk", sans-serif';
-        ctx.fillStyle = '#f4f0e8';
-        ctx.textAlign = 'left';
-        const nameShort = s.name.length > 28 ? s.name.substring(0, 26) + '…' : s.name;
-        const lx = s.x + r + 8;
-        const ly = s.y + 3;
-        ctx.fillText(nameShort, lx, ly);
-        ctx.font = '9px "JetBrains Mono", monospace';
-        ctx.fillStyle = s.color;
-        ctx.globalAlpha = labelAlpha * 0.8;
-        ctx.fillText(s.stars.toLocaleString() + '★', lx, ly + 12);
-        ctx.restore();
+      const p0=proj(seg[0].lat,seg[0].lon,R);
+      ctx.moveTo(p0.x,p0.y);
+      for(let i=1;i<seg.length;i++){
+        const p=proj(seg[i].lat,seg[i].lon,R);
+        if(info.lens[i]<=segTarget){
+          ctx.lineTo(p.x,p.y);
+        } else {
+          // partial
+          const prev=proj(seg[i-1].lat,seg[i-1].lon,R);
+          const frac=(segTarget-info.lens[i-1])/(info.lens[i]-info.lens[i-1]);
+          ctx.lineTo(prev.x+(p.x-prev.x)*frac,prev.y+(p.y-prev.y)*frac);
+          break;
+        }
       }
+      if(pass===0){
+        ctx.strokeStyle='rgba(110,231,255,0.25)';
+        ctx.lineWidth=6;ctx.shadowColor='#6ee7ff';ctx.shadowBlur=18;
+      } else {
+        ctx.strokeStyle='rgba(190,240,255,0.95)';
+        ctx.lineWidth=1.4;ctx.shadowBlur=0;
+      }
+      ctx.stroke();
+    }
+    consumed+=info.total;
+  }
+  ctx.restore();
+
+  // traveling comet along the path (ambient loop)
+  if(pathProg>=1){
+    const loopT=((now-t0-pathStart-DUR_PATH)%8000)/8000;
+    const targ=totalAll*loopT;
+    let acc=0;
+    outer: for(let si=0;si<segments.length;si++){
+      const seg=segments[si],info=segInfo[si];
+      if(targ<=acc+info.total){
+        const local=targ-acc;
+        for(let i=1;i<seg.length;i++){
+          if(info.lens[i]>=local){
+            const prev=proj(seg[i-1].lat,seg[i-1].lon,R);
+            const p=proj(seg[i].lat,seg[i].lon,R);
+            const f=(local-info.lens[i-1])/(info.lens[i]-info.lens[i-1]);
+            const cx=prev.x+(p.x-prev.x)*f,cy=prev.y+(p.y-prev.y)*f;
+            // trail
+            for(let k=0;k<14;k++){
+              const back=local-k*8;if(back<0)break;
+              // find point at back dist within same seg roughly
+              let bi=i;while(bi>0 && info.lens[bi-1]>back)bi--;
+              if(bi<1)break;
+              const p1=proj(seg[bi-1].lat,seg[bi-1].lon,R);
+              const p2=proj(seg[bi].lat,seg[bi].lon,R);
+              const ff=(back-info.lens[bi-1])/(info.lens[bi]-info.lens[bi-1]);
+              const tx=p1.x+(p2.x-p1.x)*ff,ty=p1.y+(p2.y-p1.y)*ff;
+              ctx.fillStyle='rgba(255,220,160,'+(0.5*(1-k/14))+')';
+              ctx.beginPath();ctx.arc(tx,ty,2.4*(1-k/14)+0.5,0,Math.PI*2);ctx.fill();
+            }
+            ctx.shadowColor='#ffd27a';ctx.shadowBlur=20;
+            ctx.fillStyle='#fff4d0';
+            ctx.beginPath();ctx.arc(cx,cy,3.2,0,Math.PI*2);ctx.fill();
+            ctx.shadowBlur=0;
+            break outer;
+          }
+        }
+      }
+      acc+=info.total;
     }
   }
-  
-  requestAnimationFrame(draw);
-}
-requestAnimationFrame(draw);
 
-// legend
-const legend = document.getElementById('legend');
-const usedLangs = [...new Set(items.map(i => i.lang))];
-legend.innerHTML = '<div style="margin-bottom:6px;color:rgba(220,220,240,0.75)">LANGUAGE</div>' +
-  usedLangs.map(l => `<div class="row"><span class="dot" style="background:${langColor(l)};color:${langColor(l)}"></span>${l}</div>`).join('');
+  // current station marker
+  const stationStart=pathStart+DUR_PATH*0.3;
+  if(t>stationStart){
+    const sp=Math.min(1,(t-stationStart)/DUR_STATION);
+    const se=easeOutCubic(sp);
+    const p=proj(DATA.current.lat,DATA.current.lon,R);
+    const pulse=0.6+0.4*Math.sin(now*0.003);
+    // rings
+    for(let i=0;i<3;i++){
+      const phase=((now*0.0006+i/3)%1);
+      const rr=6+phase*40*se;
+      ctx.strokeStyle='rgba(255,184,107,'+((1-phase)*0.45*se)+')';
+      ctx.lineWidth=1;
+      ctx.beginPath();ctx.arc(p.x,p.y,rr,0,Math.PI*2);ctx.stroke();
+    }
+    ctx.shadowColor='#ffb86b';ctx.shadowBlur=25;
+    ctx.fillStyle='#ffd9a8';
+    ctx.beginPath();ctx.arc(p.x,p.y,4.5*se*pulse,0,Math.PI*2);ctx.fill();
+    ctx.shadowBlur=0;
+    ctx.fillStyle='rgba(255,220,170,'+se+')';
+    ctx.font='10px JetBrains Mono';
+    ctx.fillText('ISS',p.x+10,p.y-6);
+  }
+
+  requestAnimationFrame(drawFrame);
+}
+requestAnimationFrame(drawFrame);
+
+// animate stat counters
+const latEl=document.getElementById('latv'),lonEl=document.getElementById('lonv');
+const sT0=performance.now();
+function fmt(v,suf){return (v>=0?'+':'')+v.toFixed(3)+'°'+suf;}
+function tickStats(now){
+  const p=Math.min(1,(now-sT0-800)/1400);
+  const e=Math.max(0,easeOutCubic(p));
+  latEl.textContent=fmt(DATA.current.lat*e,' N');
+  lonEl.textContent=fmt(DATA.current.lon*e,' E');
+  requestAnimationFrame(tickStats);
+}
+requestAnimationFrame(tickStats);
 </script>
 </body>
 </html>

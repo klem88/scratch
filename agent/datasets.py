@@ -100,6 +100,7 @@ _reg(DataSource(
     name="Wikimedia Top Pages",
     description="Yesterday's top 50 most-viewed Wikipedia articles with view counts. Great for ranked bar chart race or bubble animations.",
     url_template="https://wikimedia.org/api/rest_v1/metrics/pageviews/top/en.wikipedia/all-access/{yesterday}",
+    headers={"User-Agent": "daily-viz-bot/1.0 (https://github.com/klem88/scratch; educational project)"},
     post_process=lambda d: [
         {"article": x["article"], "views": x["views"], "rank": x["rank"]}
         for x in d.get("items", [{}])[0].get("articles", [])[:50]

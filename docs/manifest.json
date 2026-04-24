@@ -2,6 +2,17 @@
   "version": 2,
   "entries": [
     {
+      "date": "2026-04-24-3",
+      "title": "Constellations of Collective Curiosity",
+      "description": "A radial constellation of the day",
+      "source_id": "wikipedia_pageviews",
+      "source_name": "Wikimedia Top Pages",
+      "thumb_color": "#07070f",
+      "data_points_count": 50,
+      "pr_number": 1,
+      "pr_url": "https://github.com/klem88/scratch/pull/1"
+    },
+    {
       "date": "2026-04-24-2",
       "title": "Constellations of Code in Bloom",
       "description": "A luminous constellation of the week",

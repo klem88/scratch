@@ -16,9 +16,20 @@ from pathlib import Path
 from agent import datasets, dataset_picker, fetcher, viz_generator, manifest_updater, pr_publisher
 
 
+def _next_run_id(date_str: str) -> str:
+    base = Path("docs") / "viz" / date_str
+    if not base.exists():
+        return date_str
+    n = 2
+    while (Path("docs") / "viz" / f"{date_str}-{n}").exists():
+        n += 1
+    return f"{date_str}-{n}"
+
+
 def run(date: datetime.date, dry_run: bool = False) -> None:
     date_str = date.isoformat()
-    print(f"[daily-viz] Running for date: {date_str}")
+    run_id = _next_run_id(date_str)
+    print(f"[daily-viz] Running for date: {date_str} (run_id: {run_id})")
 
     # 1. Pick dataset
     recent = manifest_updater.recent_source_ids(14)
@@ -27,13 +38,26 @@ def run(date: datetime.date, dry_run: bool = False) -> None:
     source = datasets.SOURCES[source_id]
     print(f"[daily-viz] Picked source: {source_id} ({source.name})")
 
-    # 2. Fetch data
-    print(f"[daily-viz] Fetching data from {source.name}…")
-    data = fetcher.fetch(source, date)
-    print(f"[daily-viz] Fetched {data.data_points_count} data points ({len(data.summary)} chars)")
+    # 2. Fetch data (retry with fallback sources on failure)
+    tried = [source_id]
+    data = None
+    while data is None:
+        print(f"[daily-viz] Fetching data from {source.name}…")
+        try:
+            data = fetcher.fetch(source, date)
+            print(f"[daily-viz] Fetched {data.data_points_count} data points ({len(data.summary)} chars)")
+        except Exception as e:
+            print(f"[daily-viz] Fetch failed for {source_id}: {e}")
+            fallback = next((s for s in datasets.SOURCES if s not in tried), None)
+            if fallback is None:
+                raise RuntimeError("All sources failed to fetch") from e
+            source_id = fallback
+            source = datasets.SOURCES[source_id]
+            tried.append(source_id)
+            print(f"[daily-viz] Falling back to: {source_id}")
 
     # 3. Write data.json
-    out_dir = Path("docs") / "viz" / date_str
+    out_dir = Path("docs") / "viz" / run_id
     out_dir.mkdir(parents=True, exist_ok=True)
     data_path = out_dir / "data.json"
     data_path.write_text(
@@ -56,7 +80,7 @@ def run(date: datetime.date, dry_run: bool = False) -> None:
 
     # 5. Update manifest (without PR info yet)
     entry = manifest_updater.build_entry(
-        date=date_str,
+        date=run_id,
         title=title,
         description=description,
         source_id=source_id,
@@ -74,7 +98,7 @@ def run(date: datetime.date, dry_run: bool = False) -> None:
     # 6. Create PR
     print("[daily-viz] Creating GitHub PR…")
     pr_number, pr_url = pr_publisher.publish(
-        date=date_str,
+        run_id=run_id,
         title=title,
         description=description,
         source_name=source.name,
@@ -89,7 +113,7 @@ def run(date: datetime.date, dry_run: bool = False) -> None:
         manifest_updater.prepend(entry)
         print("[daily-viz] Manifest updated with PR info")
 
-    print(f"[daily-viz] Done! {date_str}: {title!r}")
+    print(f"[daily-viz] Done! {run_id}: {title!r}")
 
 
 def main():
