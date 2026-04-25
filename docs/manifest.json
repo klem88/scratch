@@ -2,6 +2,15 @@
   "version": 2,
   "entries": [
     {
+      "date": "2026-04-25-2",
+      "title": "Frames Across Forgotten Centuries",
+      "description": "A constellation of Met Museum paintings arranged on a timeline, where each frame glows by its creation year and links to its artist.",
+      "source_id": "met_museum",
+      "source_name": "Met Museum Collection",
+      "thumb_color": "#0a0812",
+      "data_points_count": 15
+    },
+    {
       "date": "2026-04-25",
       "title": "Cadence of the Falcon's Ascent",
       "description": "Each SpaceX launch from late 2021 through 2022 rendered as a luminous trajectory along a temporal arc.",

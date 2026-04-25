@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Frames Across Forgotten Centuries</title>
+<meta name="description" content="A constellation of Met Museum paintings arranged on a timeline, where each frame glows by its creation year and links to its artist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; padding: 0; background: #0a0812; overflow: hidden; height: 100%; }
+  body { font-family: 'Inter', sans-serif; color: #e8d9b6; }
+  canvas { display: block; }
+  .overlay {
+    position: fixed; left: 28px; top: 24px; pointer-events: none;
+    font-family: 'Cormorant Garamond', serif;
+  }
+  .overlay h1 {
+    font-size: 22px; font-weight: 400; font-style: italic; margin: 0;
+    letter-spacing: 0.04em; color: #f0e2bf;
+    text-shadow: 0 0 18px rgba(220,170,90,0.35);
+  }
+  .overlay .sub {
+    font-family: 'Inter', sans-serif; font-size: 10px;
+    letter-spacing: 0.32em; text-transform: uppercase;
+    margin-top: 8px; color: rgba(232,217,182,0.45);
+  }
+  .legend {
+    position: fixed; right: 28px; bottom: 24px;
+    font-family: 'Inter', sans-serif; font-size: 10px;
+    letter-spacing: 0.18em; text-transform: uppercase;
+    color: rgba(232,217,182,0.4);
+    text-align: right; line-height: 1.7;
+  }
+  #tooltip {
+    position: fixed; pointer-events: none; opacity: 0;
+    transition: opacity 0.25s;
+    background: rgba(15,12,24,0.92);
+    border: 1px solid rgba(220,170,90,0.3);
+    padding: 10px 14px; max-width: 280px;
+    font-size: 11px; line-height: 1.5;
+    transform: translate(-50%, -110%);
+    backdrop-filter: blur(6px);
+  }
+  #tooltip .t { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 14px; color: #f3e4be; }
+  #tooltip .a { color: #d9b270; margin-top: 4px; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; }
+  #tooltip .m { color: rgba(232,217,182,0.55); margin-top: 4px; font-size: 10px; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="overlay">
+  <h1>Frames Across Forgotten Centuries</h1>
+  <div class="sub">Met Museum · European Paintings</div>
+</div>
+<div class="legend">
+  fifteen works · five hands<br>
+  hover a frame to read its name
+</div>
+<div id="tooltip"></div>
+
+<script>
+const DATA = [{"title":"Portrait of a Woman","artist":"Louis Léopold Boilly","date":"","medium":"Oil on canvas","department":"European Paintings","accession_year":"1976"},{"title":"Portrait of a Woman","artist":"Ferdinand Bol","date":"1642","medium":"Oil on canvas","department":"European Paintings","accession_year":"1930"},{"title":"Petronella Elias (1648–1667) with a Basket of Fruit","artist":"Ferdinand Bol","date":"1657","medium":"Oil on canvas","department":"European Paintings","accession_year":"1957"},{"title":"Gossip","artist":"Giovanni Boldini","date":"1873","medium":"Oil on wood","department":"European Paintings","accession_year":"1887"},{"title":"Mrs. Charles Warren-Cram (Ella Brooks Carter, 1846–1896)","artist":"Giovanni Boldini","date":"1885","medium":"Oil on canvas","department":"European Paintings","accession_year":"1959"},{"title":"Consuelo Vanderbilt (1876–1964), Duchess of Marlborough, and Her Son, Lord Ivor ","artist":"Giovanni Boldini","date":"1906","medium":"Oil on canvas","department":"European Paintings","accession_year":"1947"},{"title":"The Dispatch-Bearer","artist":"Giovanni Boldini","date":"?1879","medium":"Oil on wood","department":"European Paintings","accession_year":"1908"},{"title":"Henry Hope (1735/36–1811), after Jones","artist":"Henry Bone","date":"1802","medium":"Enamel","department":"European Paintings","accession_year":"1924"},{"title":"Thomas Howard (1585–1646), Second Earl of Arundel, after Rubens","artist":"Henry Bone","date":"1808","medium":"Enamel","department":"European Paintings","accession_year":"1895"},{"title":"George IV (1762–1830) as Prince Regent, after Lawrence","artist":"Henry Bone","date":"1816","medium":"Enamel","department":"European Paintings","accession_year":"1926"},{"title":"Matthew Baillie (1761–1823), F.R.S., after Hoppner","artist":"Henry Bone","date":"1817","medium":"Enamel","department":"European Paintings","accession_year":"1924"},{"title":"Charles X (1757–1836), King of France, after Gérard","artist":"Henry Bone","date":"1829","medium":"Enamel","department":"European Paintings","accession_year":"1924"},{"title":"Algernon Percy (1602–1668), Tenth Earl of Northumberland, after Van Dyck","artist":"Henry Bone","date":"1827","medium":"Enamel","department":"European Paintings","accession_year":"1895"},{"title":"Environs of Fontainebleau: Woodland and Cattle","artist":"Auguste-François Bonheur","date":"","medium":"Oil on canvas","department":"European Paintings","accession_year":"1890"},{"title":"The Horse Fair","artist":"Rosa Bonheur","date":"1852–55","medium":"Oil on canvas","department":"European Paintings","accession_year":"1887"}];
+
+// --- Setup ---
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const tooltip = document.getElementById('tooltip');
+let W, H, DPR = window.devicePixelRatio || 1;
+
+function resize() {
+  W = window.innerWidth; H = window.innerHeight;
+  canvas.width = W * DPR; canvas.height = H * DPR;
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+window.addEventListener('resize', () => { resize(); layout(); });
+
+// --- RNG ---
+function xorshift32(seed) {
+  let s = seed | 0 || 1;
+  return function() {
+    s ^= s << 13; s ^= s >>> 17; s ^= s << 5;
+    return ((s >>> 0) / 4294967296);
+  };
+}
+const seedStr = "2026-04-25";
+let seedNum = 0;
+for (let i = 0; i < seedStr.length; i++) seedNum = (seedNum * 31 + seedStr.charCodeAt(i)) | 0;
+const rand = xorshift32(seedNum);
+
+// --- Easing ---
+const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+const easeInOutCubic = t => t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+
+// --- Parse data ---
+function parseYear(d) {
+  if (!d) return null;
+  const m = d.match(/(\d{4})/);
+  return m ? parseInt(m[1]) : null;
+}
+
+const artists = {};
+DATA.forEach(d => { artists[d.artist] = (artists[d.artist] || 0) + 1; });
+const artistList = Object.keys(artists);
+// palette per artist - warm museum tones
+const palette = ['#d9a14a', '#e07b5f', '#a87fb0', '#6fa8c4', '#c9b27a'];
+const artistColor = {};
+artistList.forEach((a, i) => artistColor[a] = palette[i % palette.length]);
+
+// build items
+const items = DATA.map((d, i) => {
+  const y = parseYear(d.date);
+  return {
+    ...d,
+    year: y,
+    hasYear: y !== null,
+    color: artistColor[d.artist],
+    appear: 0, // 0..1
+    delay: 0,
+    x: 0, y: 0, w: 0, h: 0,
+    floatPhase: rand() * Math.PI * 2
+  };
+});
+
+// --- Layout ---
+let timelineY, leftPad, rightPad, minYear, maxYear;
+function layout() {
+  timelineY = H * 0.58;
+  leftPad = 110; rightPad = 80;
+  const years = items.filter(i => i.hasYear).map(i => i.year);
+  minYear = Math.min(...years) - 15;
+  maxYear = Math.max(...years) + 15;
+  
+  const yearItems = items.filter(i => i.hasYear).sort((a,b) => a.year - b.year);
+  const noYearItems = items.filter(i => !i.hasYear);
+  
+  // Position year-bearing frames
+  yearItems.forEach((it, idx) => {
+    const t = (it.year - minYear) / (maxYear - minYear);
+    it.targetX = leftPad + t * (W - leftPad - rightPad);
+    // alternate above/below
+    const above = idx % 2 === 0;
+    const stagger = (idx % 3) * 18;
+    it.targetY = timelineY + (above ? -1 : 1) * (90 + stagger);
+    it.above = above;
+    // size based on something (simple: fixed-ish)
+    it.w = 64; it.h = 78;
+    it.delay = 400 + idx * 140;
+  });
+  
+  // No-year items float at top
+  noYearItems.forEach((it, idx) => {
+    it.targetX = W * 0.25 + idx * (W * 0.5 / Math.max(1, noYearItems.length - 1 || 1));
+    it.targetY = H * 0.14;
+    it.w = 56; it.h = 70;
+    it.delay = 200 + idx * 200;
+    it.unknown = true;
+  });
+}
+
+resize();
+layout();
+
+// --- Animation ---
+const T0 = performance.now();
+const ENTRANCE_DURATION = 1100;
+
+function drawTimeline(globalT) {
+  // Timeline axis
+  const lineProgress = Math.min(1, globalT / 1500);
+  const e = easeInOutCubic(lineProgress);
+  const x1 = leftPad, x2 = leftPad + (W - leftPad - rightPad) * e;
+  
+  ctx.save();
+  const grad = ctx.createLinearGradient(leftPad, 0, W - rightPad, 0);
+  grad.addColorStop(0, 'rgba(217,161,74,0.05)');
+  grad.addColorStop(0.5, 'rgba(217,161,74,0.35)');
+  grad.addColorStop(1, 'rgba(217,161,74,0.05)');
+  ctx.strokeStyle = grad;
+  ctx.lineWidth = 1;
+  ctx.shadowColor = 'rgba(217,161,74,0.5)';
+  ctx.shadowBlur = 8;
+  ctx.beginPath();
+  ctx.moveTo(x1, timelineY);
+  ctx.lineTo(x2, timelineY);
+  ctx.stroke();
+  ctx.restore();
+  
+  // Decade ticks
+  if (lineProgress > 0.3) {
+    const tickAlpha = (lineProgress - 0.3) / 0.7;
+    ctx.save();
+    ctx.fillStyle = `rgba(232,217,182,${0.35 * tickAlpha})`;
+    ctx.font = '9px Inter';
+    ctx.textAlign = 'center';
+    const startDecade = Math.ceil(minYear / 50) * 50;
+    for (let y = startDecade; y < maxYear; y += 50) {
+      const t = (y - minYear) / (maxYear - minYear);
+      const x = leftPad + t * (W - leftPad - rightPad);
+      if (x > x2) break;
+      ctx.fillRect(x - 0.5, timelineY - 4, 1, 8);
+      ctx.fillText(y, x, timelineY + 22);
+    }
+    ctx.restore();
+  }
+}
+
+function drawFrame(it, t) {
+  const appear = easeOutCubic(Math.max(0, Math.min(1, (t - it.delay) / 900)));
+  if (appear <= 0) return;
+  it.appear = appear;
+  
+  // ambient float
+  const floatY = Math.sin((t / 1800) + it.floatPhase) * 2.5;
+  const floatX = Math.cos((t / 2200) + it.floatPhase) * 1.5;
+  
+  // entrance: rise up from timeline
+  const startY = timelineY;
+  const cx = it.targetX + floatX * appear;
+  const cy = startY + (it.targetY - startY) * appear + floatY * appear;
+  it.x = cx; it.y = cy; // store for hover
+  
+  const w = it.w * appear;
+  const h = it.h * appear;
+  
+  ctx.save();
+  
+  // Connector line to timeline
+  if (!it.unknown) {
+    ctx.strokeStyle = `rgba(217,161,74,${0.15 * appear})`;
+    ctx.lineWidth = 0.6;
+    ctx.beginPath();
+    ctx.moveTo(it.targetX, timelineY);
+    ctx.lineTo(cx, cy + (it.above ? h/2 : -h/2));
+    ctx.stroke();
+    
+    // tick on timeline
+    ctx.fillStyle = it.color;
+    ctx.shadowColor = it.color;
+    ctx.shadowBlur = 8;
+    ctx.beginPath();
+    ctx.arc(it.targetX, timelineY, 2.2 * appear, 0, Math.PI*2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+  
+  // Glow behind frame
+  const glowR = Math.max(w, h) * 0.9;
+  const rg = ctx.createRadialGradient(cx, cy, 0, cx, cy, glowR);
+  rg.addColorStop(0, it.color + 'aa');
+  rg.addColorStop(0.4, it.color + '33');
+  rg.addColorStop(1, it.color + '00');
+  ctx.globalAlpha = appear * 0.55;
+  ctx.fillStyle = rg;
+  ctx.fillRect(cx - glowR, cy - glowR, glowR*2, glowR*2);
+  ctx.globalAlpha = 1;
+  
+  // Frame (outer gold)
+  const fx = cx - w/2, fy = cy - h/2;
+  const goldGrad = ctx.createLinearGradient(fx, fy, fx + w, fy + h);
+  goldGrad.addColorStop(0, '#e8c989');
+  goldGrad.addColorStop(0.5, '#a07a3e');
+  goldGrad.addColorStop(1, '#d9a14a');
+  ctx.fillStyle = goldGrad;
+  ctx.fillRect(fx, fy, w, h);
+  
+  // Inner canvas (the painting)
+  const pad = 5 * appear;
+  const ix = fx + pad, iy = fy + pad, iw = w - pad*2, ih = h - pad*2;
+  
+  // painting fill - abstract gradient evoking the medium
+  const isEnamel = it.medium && it.medium.toLowerCase().includes('enamel');
+  const pg = ctx.createLinearGradient(ix, iy, ix, iy + ih);
+  if (it.unknown) {
+    pg.addColorStop(0, '#3a2f4a');
+    pg.addColorStop(1, '#1a1428');
+  } else if (isEnamel) {
+    pg.addColorStop(0, '#5a4a8a');
+    pg.addColorStop(0.6, '#2e2348');
+    pg.addColorStop(1, '#181028');
+  } else {
+    pg.addColorStop(0, '#6b4a32');
+    pg.addColorStop(0.5, '#3d2818');
+    pg.addColorStop(1, '#1f1208');
+  }
+  ctx.fillStyle = pg;
+  ctx.fillRect(ix, iy, iw, ih);
+  
+  // suggestion of a figure - a soft oval
+  const fig = ctx.createRadialGradient(ix + iw/2, iy + ih*0.4, 1, ix + iw/2, iy + ih*0.4, iw*0.5);
+  fig.addColorStop(0, it.color + 'cc');
+  fig.addColorStop(0.5, it.color + '40');
+  fig.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = fig;
+  ctx.fillRect(ix, iy, iw, ih);
+  
+  // inner shadow / highlight on frame
+  ctx.strokeStyle = 'rgba(0,0,0,0.5)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(ix, iy, iw, ih);
+  
+  // year label
+  if (appear > 0.7 && !it.unknown) {
+    const labelA = (appear - 0.7) / 0.3;
+    ctx.fillStyle = `rgba(232,217,182,${0.7 * labelA})`;
+    ctx.font = '10px Inter';
+    ctx.textAlign = 'center';
+    const ly = it.above ? fy - 8 : fy + h + 14;
+    ctx.fillText(it.year, cx, ly);
+  }
+  if (it.unknown && appear > 0.7) {
+    const labelA = (appear - 0.7) / 0.3;
+    ctx.fillStyle = `rgba(232,217,182,${0.4 * labelA})`;
+    ctx.font = 'italic 9px "Cormorant Garamond"';
+    ctx.textAlign = 'center';
+    ctx.fillText('undated', cx, fy + h + 14);
+  }
+  
+  ctx.restore();
+}
+
+function drawArtistLegend(globalT) {
+  const startT = 1800;
+  if (globalT < startT) return;
+  const a = Math.min(1, (globalT - startT) / 900);
+  ctx.save();
+  ctx.globalAlpha = a;
+  ctx.font = '10px Inter';
+  ctx.textAlign = 'left';
+  let yy = H - 30 - artistList.length * 18;
+  artistList.forEach((art, i) => {
+    const c = artistColor[art];
+    ctx.fillStyle = c;
+    ctx.shadowColor = c; ctx.shadowBlur = 6;
+    ctx.beginPath(); ctx.arc(28, yy, 3, 0, Math.PI*2); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = 'rgba(232,217,182,0.7)';
+    ctx.fillText(art + ' · ' + artists[art], 40, yy + 3.5);
+    yy += 18;
+  });
+  ctx.restore();
+}
+
+// --- Main loop ---
+function frame(now) {
+  const t = now - T0;
+  
+  // background gradient
+  const bgg = ctx.createRadialGradient(W/2, H*0.55, 50, W/2, H*0.55, Math.max(W,H));
+  bgg.addColorStop(0, '#15101e');
+  bgg.addColorStop(1, '#06040a');
+  ctx.fillStyle = bgg;
+  ctx.fillRect(0, 0, W, H);
+  
+  // subtle dust particles
+  ctx.save();
+  for (let i = 0; i < 40; i++) {
+    const px = (i * 137.5 + t * 0.01) % W;
+    const py = (i * 73.3 + Math.sin(t/2000 + i) * 10) % H;
+    ctx.fillStyle = `rgba(217,161,74,${0.04 + 0.04 * Math.sin(t/1000 + i)})`;
+    ctx.fillRect(px, py, 1, 1);
+  }
+  ctx.restore();
+  
+  drawTimeline(t);
+  
+  items.forEach(it => drawFrame(it, t));
+  drawArtistLegend(t);
+  
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// --- Hover ---
+canvas.addEventListener('mousemove', (e) => {
+  const mx = e.clientX, my = e.clientY;
+  let hit = null;
+  for (const it of items) {
+    if (it.appear < 0.5) continue;
+    const w = it.w * it.appear, h = it.h * it.appear;
+    if (mx >= it.x - w/2 && mx <= it.x + w/2 && my >= it.y - h/2 && my <= it.y + h/2) {
+      hit = it; break;
+    }
+  }
+  if (hit) {
+    tooltip.style.opacity = 1;
+    tooltip.style.left = hit.x + 'px';
+    tooltip.style.top = (hit.y - hit.h/2 - 10) + 'px';
+    tooltip.innerHTML = `<div class="t">${hit.title}</div>
+      <div class="a" style="color:${hit.color}">${hit.artist}</div>
+      <div class="m">${hit.date || 'date unknown'} · ${hit.medium}</div>`;
+    canvas.style.cursor = 'pointer';
+  } else {
+    tooltip.style.opacity = 0;
+    canvas.style.cursor = 'default';
+  }
+});
+</script>
+</body>
+</html>
