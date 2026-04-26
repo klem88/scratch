@@ -2,6 +2,15 @@
   "version": 2,
   "entries": [
     {
+      "date": "2026-04-26",
+      "title": "Constellations of Falcon Nine Ascensions",
+      "description": "A radial timeline of 50 SpaceX Falcon 9 launches arranged as a spiral of glowing trajectories.",
+      "source_id": "spacex_launches",
+      "source_name": "SpaceX Launch Data",
+      "thumb_color": "#07070f",
+      "data_points_count": 50
+    },
+    {
       "date": "2026-04-24-3",
       "title": "Constellations of Collective Curiosity",
       "description": "A radial constellation of the day",
