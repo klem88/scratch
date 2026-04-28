@@ -2,6 +2,15 @@
   "version": 2,
   "entries": [
     {
+      "date": "2026-04-28",
+      "title": "Cadence of the Falcon Nine",
+      "description": "A radial spiral of 50 SpaceX launches arcing skyward from Earth, each light a flight.",
+      "source_id": "spacex_launches",
+      "source_name": "SpaceX Launch Data",
+      "thumb_color": "#06060f",
+      "data_points_count": 50
+    },
+    {
       "date": "2026-04-24-3",
       "title": "Constellations of Collective Curiosity",
       "description": "A radial constellation of the day",
