@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Constellations of Fire and Iron</title>
+<meta name="description" content="Each SpaceX launch from Nov 2021 to Oct 2022 rendered as an arcing trajectory rising from Earth into orbit.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;padding:0;background:#06060d;overflow:hidden;height:100%;font-family:'Space Grotesk',sans-serif;color:#e8eaf6;}
+  canvas{display:block;position:absolute;inset:0;}
+  .overlay{position:absolute;pointer-events:none;}
+  .title{top:24px;left:32px;}
+  .title h1{font-size:22px;font-weight:600;margin:0;letter-spacing:0.5px;color:#fff;text-shadow:0 0 20px rgba(255,140,80,0.4);}
+  .title .sub{font-family:'JetBrains Mono',monospace;font-size:11px;color:#8b8fa3;margin-top:6px;letter-spacing:1.5px;text-transform:uppercase;}
+  .legend{bottom:24px;left:32px;font-family:'JetBrains Mono',monospace;font-size:10px;color:#6c7088;letter-spacing:1px;}
+  .legend div{margin-top:4px;}
+  .legend .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:middle;}
+  .stat{position:absolute;top:24px;right:32px;text-align:right;font-family:'JetBrains Mono',monospace;}
+  .stat .big{font-size:46px;color:#fff;font-weight:300;line-height:1;text-shadow:0 0 30px rgba(120,180,255,0.5);}
+  .stat .lbl{font-size:10px;color:#8b8fa3;letter-spacing:2px;margin-top:6px;text-transform:uppercase;}
+  #tip{position:absolute;background:rgba(15,15,30,0.92);border:1px solid rgba(255,140,80,0.3);padding:8px 12px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#e8eaf6;pointer-events:none;opacity:0;transition:opacity 0.2s;border-radius:2px;backdrop-filter:blur(8px);}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="overlay title">
+  <h1>Constellations of Fire and Iron</h1>
+  <div class="sub">SpaceX · Falcon 9 trajectories · Nov 2021 — Oct 2022</div>
+</div>
+<div class="overlay stat">
+  <div class="big" id="cnt">0</div>
+  <div class="lbl">Launches Catalogued</div>
+</div>
+<div class="overlay legend">
+  <div><span class="dot" style="background:#ffb27a;box-shadow:0 0 10px #ff8c50;"></span>SUCCESS</div>
+  <div><span class="dot" style="background:#7ab5ff;box-shadow:0 0 10px #4a9eff;"></span>STARLINK</div>
+  <div><span class="dot" style="background:#a280ff;box-shadow:0 0 10px #8060ff;"></span>CREW / SCIENCE</div>
+</div>
+<div id="tip"></div>
+<script>
+const DATA = [{"name":"DART","date_utc":"2021-11-24T06:20:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":138},{"name":"Starlink 4-3 (v1.5)","date_utc":"2021-12-01T23:20:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":139},{"name":"IXPE","date_utc":"2021-12-09T06:00:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":140},{"name":"Starlink 4-4 (v1.5)","date_utc":"2021-12-18T12:41:40.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":141},{"name":"Türksat 5B","date_utc":"2021-12-19T03:58:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":142},{"name":"CRS-24","date_utc":"2021-12-21T10:06:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":143},{"name":"Starlink 4-5 (v1.5)","date_utc":"2022-01-06T21:49:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":144},{"name":"Transporter-3","date_utc":"2022-01-13T15:25:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":145},{"name":"Starlink 4-6 (v1.5)","date_utc":"2022-01-19T00:04:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":146},{"name":"CSG-2","date_utc":"2022-01-31T23:11:12.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":147},{"name":"NROL-87","date_utc":"2022-02-02T20:18:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":148},{"name":"Starlink 4-7 (v1.5)","date_utc":"2022-02-03T18:13:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":149},{"name":"Starlink 4-8 (v1.5)","date_utc":"2022-02-21T14:44:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":150},{"name":"Starlink 4-11 (v1.5)","date_utc":"2022-02-25T17:12:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":151},{"name":"Starlink 4-9 (v1.5)","date_utc":"2022-03-03T14:35:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":152},{"name":"Starlink 4-10 (v1.5)","date_utc":"2022-03-09T13:45:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":153},{"name":"Starlink 4-12 (v1.5)","date_utc":"2022-03-19T03:24:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":154},{"name":"Transporter-4","date_utc":"2022-04-01T16:24:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":155},{"name":"Ax-1","date_utc":"2022-04-08T15:17:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":156},{"name":"NROL-85","date_utc":"2022-04-17T13:13:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":157},{"name":"Starlink 4-14 (v1.5)","date_utc":"2022-04-21T15:16:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":158},{"name":"Crew-4","date_utc":"2022-04-27T07:52:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":159},{"name":"Starlink 4-16 (v1.5)","date_utc":"2022-04-29T21:27:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":160},{"name":"Starlink 4-17 (v1.5)","date_utc":"2022-05-06T09:42:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":161},{"name":"Starlink 4-13 (v1.5)","date_utc":"2022-05-13T22:07:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":162},{"name":"Starlink 4-15 (v1.5)","date_utc":"2022-05-14T20:40:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":163},{"name":"Starlink 4-18 (v1.5)","date_utc":"2022-05-18T10:40:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":164},{"name":"Transporter-5","date_utc":"2022-05-25T18:27:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":165},{"name":"Nilesat-301","date_utc":"2022-06-08T21:04:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":166},{"name":"Starlink 4-19 (v1.5)","date_utc":"2022-06-01T17:08:50.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":167},{"name":"SARah 1","date_utc":"2022-06-18T14:19:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":168},{"name":"Globalstar FM15","date_utc":"2022-06-19T04:27:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":169},{"name":"SES-22","date_utc":"2022-06-29T21:04:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":170},{"name":"Starlink 4-21 (v1.5)","date_utc":"2022-07-07T13:11:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":171},{"name":"Starlink 3-1 (v1.5)","date_utc":"2022-07-11T01:39:00.000Z","success":null,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":172},{"name":"CRS-25","date_utc":"2022-07-15T00:44:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":173},{"name":"Starlink 4-22 (v1.5)","date_utc":"2022-07-17T14:50:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":174},{"name":"Starlink 3-2 (v1.5)","date_utc":"2022-07-21T17:13:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":175},{"name":"Starlink 4-25 (v1.5)","date_utc":"2022-07-24T00:00:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":176},{"name":"KPLO","date_utc":"2022-08-04T23:08:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":177},{"name":"Starlink 4-26 (v1.5)","date_utc":"2022-08-09T22:57:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":178},{"name":"Starlink 3-3 (v1.5)","date_utc":"2022-08-12T21:30:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":179},{"name":"Starlink 4-27 (v1.5)","date_utc":"2022-08-19T19:24:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":180},{"name":"Starlink 4-23 (v1.5)","date_utc":"2022-08-28T02:22:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":181},{"name":"Starlink 3-4 (v1.5)","date_utc":"2022-08-31T05:40:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":182},{"name":"Starlink 4-20 (v1.5) & Sherpa LTC-2/Varuna-TDM","date_utc":"2022-09-05T02:09:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":183},{"name":"Starlink 4-2 (v1.5) & Blue Walker 3","date_utc":"2022-09-11T01:10:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":184},{"name":"Starlink 4-34 (v1.5)","date_utc":"2022-09-17T01:05:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":185},{"name":"Starlink 4-35 (v1.5)","date_utc":"2022-09-24T23:30:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":186},{"name":"Crew-5","date_utc":"2022-10-05T16:00:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":187}];
+
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const tip = document.getElementById('tip');
+let W, H, cx, cy, earthR;
+
+function resize(){
+  W = cv.width = innerWidth * devicePixelRatio;
+  H = cv.height = innerHeight * devicePixelRatio;
+  cv.style.width = innerWidth+'px';
+  cv.style.height = innerHeight+'px';
+  cx = W/2;
+  cy = H * 0.92;
+  earthR = Math.min(W, H*1.5) * 0.55;
+}
+resize();
+addEventListener('resize', resize);
+
+// seeded RNG
+let seed = 20260429;
+function rng(){ seed ^= seed<<13; seed ^= seed>>>17; seed ^= seed<<5; return ((seed>>>0)/4294967296); }
+
+// classify launch
+function classify(name){
+  if(/Crew|CRS|Ax-|DART|IXPE|KPLO|NROL|SARah/i.test(name)) return 'crew';
+  if(/Starlink/i.test(name)) return 'starlink';
+  return 'other';
+}
+
+const colors = {
+  starlink: {core:'#7ab5ff', glow:'#4a9eff'},
+  crew:     {core:'#c8a8ff', glow:'#8060ff'},
+  other:    {core:'#ffb27a', glow:'#ff8c50'}
+};
+
+// stars
+const stars = [];
+for(let i=0;i<240;i++){
+  stars.push({x:rng()*W, y:rng()*H*0.85, r:rng()*1.4*devicePixelRatio, p:rng()*Math.PI*2, s:0.5+rng()*1.5});
+}
+
+// build trajectories
+const t0 = new Date(DATA[0].date_utc).getTime();
+const t1 = new Date(DATA[DATA.length-1].date_utc).getTime();
+
+const launches = DATA.map((d,i)=>{
+  const t = (new Date(d.date_utc).getTime()-t0)/(t1-t0); // 0..1
+  // angle across sky: spread across an arc above earth
+  const ang = -Math.PI/2 + (t-0.5)*Math.PI*1.15; // from left to right
+  const cls = d.success===false || d.success===null ? 'other' : classify(d.name);
+  const apogee = earthR + (0.35 + rng()*0.4)*earthR;
+  // trajectory params
+  const startX = cx + Math.cos(ang)*earthR;
+  const startY = cy + Math.sin(ang)*earthR;
+  // control point pushes outward
+  const outAng = ang;
+  const ctrlR = earthR + (0.55+rng()*0.25)*earthR;
+  const ctrlX = cx + Math.cos(outAng - 0.05 + rng()*0.1)*ctrlR;
+  const ctrlY = cy + Math.sin(outAng - 0.05 + rng()*0.1)*ctrlR;
+  // end at orbit ring at slightly different angle
+  const endAng = ang + (rng()-0.3)*0.35;
+  const endR = apogee;
+  const endX = cx + Math.cos(endAng)*endR;
+  const endY = cy + Math.sin(endAng)*endR;
+  return {
+    name: d.name,
+    date: new Date(d.date_utc),
+    flight: d.flight_number,
+    success: d.success,
+    cls, ang, endAng, apogee,
+    startX, startY, ctrlX, ctrlY, endX, endY,
+    delay: i * 90 + 400,
+    pulsePhase: rng()*Math.PI*2,
+    orbitSpeed: 0.0001 + rng()*0.00015,
+    satX:0, satY:0
+  };
+});
+
+function bezier(t, p0, p1, p2){
+  const u = 1-t;
+  return u*u*p0 + 2*u*t*p1 + t*t*p2;
+}
+
+function easeOutCubic(x){ return 1-Math.pow(1-x,3); }
+function easeInOutCubic(x){ return x<0.5 ? 4*x*x*x : 1-Math.pow(-2*x+2,3)/2; }
+
+const START = performance.now();
+let counter = 0;
+const cntEl = document.getElementById('cnt');
+
+function drawEarth(time){
+  // glow halo
+  const g = ctx.createRadialGradient(cx, cy, earthR*0.95, cx, cy, earthR*1.4);
+  g.addColorStop(0, 'rgba(80,140,220,0.35)');
+  g.addColorStop(0.5,'rgba(60,90,180,0.08)');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(cx, cy, earthR*1.4, 0, Math.PI*2); ctx.fill();
+
+  // earth disk
+  const eg = ctx.createRadialGradient(cx-earthR*0.3, cy-earthR*0.3, earthR*0.1, cx, cy, earthR);
+  eg.addColorStop(0,'#1a3a6e');
+  eg.addColorStop(0.7,'#0a1838');
+  eg.addColorStop(1,'#050a1a');
+  ctx.fillStyle = eg;
+  ctx.beginPath(); ctx.arc(cx, cy, earthR, 0, Math.PI*2); ctx.fill();
+
+  // atmosphere rim
+  ctx.strokeStyle='rgba(120,180,255,0.25)';
+  ctx.lineWidth = 2*devicePixelRatio;
+  ctx.beginPath(); ctx.arc(cx, cy, earthR+2*devicePixelRatio, 0, Math.PI*2); ctx.stroke();
+
+  // continents - faint suggestion using random arcs
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, earthR, 0, Math.PI*2); ctx.clip();
+  ctx.fillStyle='rgba(60,120,160,0.15)';
+  for(let i=0;i<8;i++){
+    const a = i*1.3 + time*0.00002;
+    const rx = cx + Math.cos(a)*earthR*0.6;
+    const ry = cy + Math.sin(a)*earthR*0.6;
+    ctx.beginPath();
+    ctx.ellipse(rx, ry, earthR*0.18, earthR*0.1, a, 0, Math.PI*2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawStars(time){
+  for(const s of stars){
+    const tw = 0.6 + 0.4*Math.sin(time*0.001*s.s + s.p);
+    ctx.fillStyle = `rgba(220,230,255,${0.3+0.5*tw})`;
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI*2); ctx.fill();
+  }
+}
+
+function frame(now){
+  const elapsed = now - START;
+  ctx.fillStyle = 'rgba(6,6,13,0.35)';
+  ctx.fillRect(0,0,W,H);
+
+  drawStars(elapsed);
+  drawEarth(elapsed);
+
+  let visible = 0;
+
+  for(const L of launches){
+    const lt = elapsed - L.delay;
+    if(lt < 0) continue;
+    const ascendDur = 1800;
+    const p = Math.min(1, lt/ascendDur);
+    const ep = easeOutCubic(p);
+    visible++;
+
+    const col = colors[L.cls];
+
+    // path trail
+    ctx.lineCap='round';
+    const segs = 40;
+    ctx.beginPath();
+    for(let i=0;i<=segs*ep;i++){
+      const tt = i/segs;
+      const x = bezier(tt, L.startX, L.ctrlX, L.endX);
+      const y = bezier(tt, L.startY, L.ctrlY, L.endY);
+      if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    }
+    ctx.shadowBlur = 12*devicePixelRatio;
+    ctx.shadowColor = col.glow;
+    ctx.strokeStyle = `rgba(${hexRGB(col.core)},${0.55})`;
+    ctx.lineWidth = 1.2*devicePixelRatio;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // current head while ascending
+    if(p < 1){
+      const tt = ep;
+      const hx = bezier(tt, L.startX, L.ctrlX, L.endX);
+      const hy = bezier(tt, L.startY, L.ctrlY, L.endY);
+      ctx.fillStyle = '#fff';
+      ctx.shadowBlur = 20*devicePixelRatio;
+      ctx.shadowColor = col.glow;
+      ctx.beginPath(); ctx.arc(hx, hy, 3*devicePixelRatio, 0, Math.PI*2); ctx.fill();
+      ctx.shadowBlur = 0;
+    } else {
+      // satellite at apogee with subtle orbital drift
+      const drift = Math.sin(elapsed*L.orbitSpeed*8 + L.pulsePhase)*0.02;
+      const a = L.endAng + drift;
+      const r = L.apogee + Math.sin(elapsed*0.001 + L.pulsePhase)*3*devicePixelRatio;
+      const sx = cx + Math.cos(a)*r;
+      const sy = cy + Math.sin(a)*r;
+      L.satX = sx; L.satY = sy;
+      const pulse = 0.6 + 0.4*Math.sin(elapsed*0.002 + L.pulsePhase);
+      ctx.shadowBlur = 14*devicePixelRatio*pulse;
+      ctx.shadowColor = col.glow;
+      ctx.fillStyle = col.core;
+      ctx.beginPath(); ctx.arc(sx, sy, 2.2*devicePixelRatio, 0, Math.PI*2); ctx.fill();
+      // tiny cross
+      ctx.strokeStyle = `rgba(${hexRGB(col.core)},${0.4*pulse})`;
+      ctx.lineWidth = 0.8*devicePixelRatio;
+      ctx.beginPath();
+      ctx.moveTo(sx-6*devicePixelRatio, sy); ctx.lineTo(sx+6*devicePixelRatio, sy);
+      ctx.moveTo(sx, sy-6*devicePixelRatio); ctx.lineTo(sx, sy+6*devicePixelRatio);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
+  }
+
+  // counter
+  if(counter < visible){
+    counter += Math.max(1, Math.floor((visible-counter)/4));
+    cntEl.textContent = counter;
+  }
+
+  requestAnimationFrame(frame);
+}
+
+function hexRGB(h){
+  const n = parseInt(h.slice(1),16);
+  return `${(n>>16)&255},${(n>>8)&255},${n&255}`;
+}
+
+// hover
+cv.addEventListener('mousemove', e=>{
+  const mx = e.clientX*devicePixelRatio;
+  const my = e.clientY*devicePixelRatio;
+  let best=null, bd=20*devicePixelRatio;
+  for(const L of launches){
+    if(!L.satX) continue;
+    const d = Math.hypot(L.satX-mx, L.satY-my);
+    if(d<bd){bd=d;best=L;}
+  }
+  if(best){
+    tip.style.opacity = 1;
+    tip.style.left = (e.clientX+14)+'px';
+    tip.style.top = (e.clientY+14)+'px';
+    const dt = best.date.toISOString().slice(0,10);
+    tip.innerHTML = `<b>${best.name}</b><br>FLIGHT #${best.flight} · ${dt}`;
+  } else {
+    tip.style.opacity = 0;
+  }
+});
+
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

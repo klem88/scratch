@@ -2,6 +2,15 @@
   "version": 2,
   "entries": [
     {
+      "date": "2026-04-29",
+      "title": "Constellations of Fire and Iron",
+      "description": "Each SpaceX launch from Nov 2021 to Oct 2022 rendered as an arcing trajectory rising from Earth into orbit.",
+      "source_id": "spacex_launches",
+      "source_name": "SpaceX Launch Data",
+      "thumb_color": "#fff",
+      "data_points_count": 50
+    },
+    {
       "date": "2026-04-24-3",
       "title": "Constellations of Collective Curiosity",
       "description": "A radial constellation of the day",
