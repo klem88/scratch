@@ -2,6 +2,15 @@
   "version": 2,
   "entries": [
     {
+      "date": "2026-04-30",
+      "title": "Echoes of Falcon Through Orbit",
+      "description": "A radial constellation of 50 SpaceX Falcon 9 launches, each ray a flight tracing time and mission across the void.",
+      "source_id": "spacex_launches",
+      "source_name": "SpaceX Launch Data",
+      "thumb_color": "#06060d",
+      "data_points_count": 50
+    },
+    {
       "date": "2026-04-24-3",
       "title": "Constellations of Collective Curiosity",
       "description": "A radial constellation of the day",
