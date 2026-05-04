@@ -2,6 +2,15 @@
   "version": 2,
   "entries": [
     {
+      "date": "2026-05-04",
+      "title": "Cadence of the Falcon's Ascent",
+      "description": "A radial constellation of SpaceX launches, each arc a flight rising from the pad into orbit.",
+      "source_id": "spacex_launches",
+      "source_name": "SpaceX Launch Data",
+      "thumb_color": "#06060d",
+      "data_points_count": 50
+    },
+    {
       "date": "2026-04-24-3",
       "title": "Constellations of Collective Curiosity",
       "description": "A radial constellation of the day",
