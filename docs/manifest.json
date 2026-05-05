@@ -2,6 +2,15 @@
   "version": 2,
   "entries": [
     {
+      "date": "2026-05-05",
+      "title": "Cadence of the Ascending Falcons",
+      "description": "A radial timeline of 50 SpaceX Falcon 9 launches, each arc tracing the gap between successive missions.",
+      "source_id": "spacex_launches",
+      "source_name": "SpaceX Launch Data",
+      "thumb_color": "#06060f",
+      "data_points_count": 50
+    },
+    {
       "date": "2026-04-24-3",
       "title": "Constellations of Collective Curiosity",
       "description": "A radial constellation of the day",
