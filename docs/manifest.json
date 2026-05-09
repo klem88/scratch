@@ -2,6 +2,15 @@
   "version": 2,
   "entries": [
     {
+      "date": "2026-05-09",
+      "title": "Constellations of Falcon Fire",
+      "description": "A radial spiral of SpaceX Falcon 9 launches, each flame a flight from late 2021 through 2022.",
+      "source_id": "spacex_launches",
+      "source_name": "SpaceX Launch Data",
+      "thumb_color": "#aab0d8",
+      "data_points_count": 50
+    },
+    {
       "date": "2026-04-24-3",
       "title": "Constellations of Collective Curiosity",
       "description": "A radial constellation of the day",
