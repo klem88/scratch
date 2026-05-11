@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Constellations Cast Into Endless Night</title>
+<meta name="description" content="An orbital constellation of 50 SpaceX Falcon 9 launches, arranged in a spiral by flight number with petals tracing time between missions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;padding:0;background:#06060f;overflow:hidden;height:100%;font-family:'Space Grotesk',sans-serif;color:#e8e9f5}
+  canvas{display:block;position:absolute;top:0;left:0}
+  .overlay{position:absolute;pointer-events:none;z-index:10}
+  .tl{top:24px;left:28px}
+  .br{bottom:22px;right:28px;text-align:right}
+  .bl{bottom:22px;left:28px;font-family:'JetBrains Mono',monospace;font-size:11px;opacity:.55;letter-spacing:.12em}
+  h1{font-size:22px;font-weight:300;letter-spacing:.18em;margin:0;text-transform:uppercase;color:#f4f4ff}
+  h1 span{color:#ff9d5c}
+  .sub{font-size:11px;opacity:.5;letter-spacing:.25em;margin-top:6px;text-transform:uppercase;font-family:'JetBrains Mono',monospace}
+  .legend{font-size:10px;opacity:.6;letter-spacing:.15em;text-transform:uppercase}
+  .legend div{margin:4px 0;display:flex;align-items:center;gap:8px;justify-content:flex-end}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="overlay tl">
+  <h1>Constellations <span>·</span> Cast Into Night</h1>
+  <div class="sub">50 Falcon 9 Ignitions · Nov 2021 – Oct 2022</div>
+</div>
+<div class="overlay br legend">
+  <div><span class="dot" style="background:#7fc8ff;box-shadow:0 0 8px #7fc8ff"></span>Starlink</div>
+  <div><span class="dot" style="background:#ff9d5c;box-shadow:0 0 8px #ff9d5c"></span>Crew / CRS</div>
+  <div><span class="dot" style="background:#c89aff;box-shadow:0 0 8px #c89aff"></span>Commercial</div>
+  <div><span class="dot" style="background:#ffe27a;box-shadow:0 0 8px #ffe27a"></span>Science / NRO</div>
+</div>
+<div class="overlay bl">SOURCE — SPACEX_LAUNCHES API</div>
+<script>
+const DATA = [{"name":"DART","date_utc":"2021-11-24T06:20:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":138},{"name":"Starlink 4-3 (v1.5)","date_utc":"2021-12-01T23:20:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":139},{"name":"IXPE","date_utc":"2021-12-09T06:00:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":140},{"name":"Starlink 4-4 (v1.5)","date_utc":"2021-12-18T12:41:40.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":141},{"name":"Türksat 5B","date_utc":"2021-12-19T03:58:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":142},{"name":"CRS-24","date_utc":"2021-12-21T10:06:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":143},{"name":"Starlink 4-5 (v1.5)","date_utc":"2022-01-06T21:49:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":144},{"name":"Transporter-3","date_utc":"2022-01-13T15:25:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":145},{"name":"Starlink 4-6 (v1.5)","date_utc":"2022-01-19T00:04:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":146},{"name":"CSG-2","date_utc":"2022-01-31T23:11:12.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":147},{"name":"NROL-87","date_utc":"2022-02-02T20:18:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":148},{"name":"Starlink 4-7 (v1.5)","date_utc":"2022-02-03T18:13:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":149},{"name":"Starlink 4-8 (v1.5)","date_utc":"2022-02-21T14:44:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":150},{"name":"Starlink 4-11 (v1.5)","date_utc":"2022-02-25T17:12:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":151},{"name":"Starlink 4-9 (v1.5)","date_utc":"2022-03-03T14:35:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":152},{"name":"Starlink 4-10 (v1.5)","date_utc":"2022-03-09T13:45:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":153},{"name":"Starlink 4-12 (v1.5)","date_utc":"2022-03-19T03:24:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":154},{"name":"Transporter-4","date_utc":"2022-04-01T16:24:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":155},{"name":"Ax-1","date_utc":"2022-04-08T15:17:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":156},{"name":"NROL-85","date_utc":"2022-04-17T13:13:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":157},{"name":"Starlink 4-14 (v1.5)","date_utc":"2022-04-21T15:16:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":158},{"name":"Crew-4","date_utc":"2022-04-27T07:52:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":159},{"name":"Starlink 4-16 (v1.5)","date_utc":"2022-04-29T21:27:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":160},{"name":"Starlink 4-17 (v1.5)","date_utc":"2022-05-06T09:42:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":161},{"name":"Starlink 4-13 (v1.5)","date_utc":"2022-05-13T22:07:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":162},{"name":"Starlink 4-15 (v1.5)","date_utc":"2022-05-14T20:40:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":163},{"name":"Starlink 4-18 (v1.5)","date_utc":"2022-05-18T10:40:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":164},{"name":"Transporter-5","date_utc":"2022-05-25T18:27:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":165},{"name":"Nilesat-301","date_utc":"2022-06-08T21:04:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":166},{"name":"Starlink 4-19 (v1.5)","date_utc":"2022-06-01T17:08:50.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":167},{"name":"SARah 1","date_utc":"2022-06-18T14:19:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":168},{"name":"Globalstar FM15","date_utc":"2022-06-19T04:27:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":169},{"name":"SES-22","date_utc":"2022-06-29T21:04:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":170},{"name":"Starlink 4-21 (v1.5)","date_utc":"2022-07-07T13:11:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":171},{"name":"Starlink 3-1 (v1.5)","date_utc":"2022-07-11T01:39:00.000Z","success":null,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":172},{"name":"CRS-25","date_utc":"2022-07-15T00:44:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":173},{"name":"Starlink 4-22 (v1.5)","date_utc":"2022-07-17T14:50:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":174},{"name":"Starlink 3-2 (v1.5)","date_utc":"2022-07-21T17:13:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":175},{"name":"Starlink 4-25 (v1.5)","date_utc":"2022-07-24T00:00:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":176},{"name":"KPLO","date_utc":"2022-08-04T23:08:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":177},{"name":"Starlink 4-26 (v1.5)","date_utc":"2022-08-09T22:57:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":178},{"name":"Starlink 3-3 (v1.5)","date_utc":"2022-08-12T21:30:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":179},{"name":"Starlink 4-27 (v1.5)","date_utc":"2022-08-19T19:24:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":180},{"name":"Starlink 4-23 (v1.5)","date_utc":"2022-08-28T02:22:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":181},{"name":"Starlink 3-4 (v1.5)","date_utc":"2022-08-31T05:40:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":182},{"name":"Starlink 4-20 (v1.5) & Sherpa LTC-2/Varuna-TDM","date_utc":"2022-09-05T02:09:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":183},{"name":"Starlink 4-2 (v1.5) & Blue Walker 3","date_utc":"2022-09-11T01:10:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":184},{"name":"Starlink 4-34 (v1.5)","date_utc":"2022-09-17T01:05:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":185},{"name":"Starlink 4-35 (v1.5)","date_utc":"2022-09-24T23:30:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":186},{"name":"Crew-5","date_utc":"2022-10-05T16:00:00.000Z","success":true,"rocket":"5e9d0d95eda69973a809d1ec","flight_number":187}];
+
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+let W,H,DPR;
+function resize(){
+  DPR = window.devicePixelRatio||1;
+  W = canvas.clientWidth = window.innerWidth;
+  H = canvas.clientHeight = window.innerHeight;
+  canvas.width = W*DPR; canvas.height = H*DPR;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+window.addEventListener('resize',()=>{resize();layout();});
+
+// seeded RNG
+let seed = 20260511;
+function rnd(){ seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return ((seed>>>0)%100000)/100000;}
+
+function categorize(name){
+  if(/Starlink/i.test(name)) return 'starlink';
+  if(/Crew|CRS|Ax-/i.test(name)) return 'crew';
+  if(/NROL|DART|IXPE|KPLO|SARah/i.test(name)) return 'sci';
+  return 'comm';
+}
+const COLORS = {
+  starlink:'#7fc8ff',
+  crew:'#ff9d5c',
+  comm:'#c89aff',
+  sci:'#ffe27a'
+};
+
+// prepare data
+const launches = DATA.map(d=>({
+  ...d,
+  cat: categorize(d.name),
+  t: new Date(d.date_utc).getTime(),
+  success: d.success !== false
+})).sort((a,b)=>a.flight_number-b.flight_number);
+
+const t0 = launches[0].t, t1 = launches[launches.length-1].t;
+
+// Spiral layout
+let nodes = [];
+function layout(){
+  nodes = [];
+  const cx = W/2, cy = H/2;
+  const maxR = Math.min(W,H)*0.42;
+  const minR = Math.min(W,H)*0.09;
+  const turns = 2.4;
+  const N = launches.length;
+  for(let i=0;i<N;i++){
+    const f = i/(N-1);
+    const r = minR + (maxR-minR)*f;
+    const a = -Math.PI/2 + f*turns*Math.PI*2;
+    const x = cx + Math.cos(a)*r;
+    const y = cy + Math.sin(a)*r;
+    // gap to next launch in days
+    let gap = 0;
+    if(i<N-1) gap = (launches[i+1].t-launches[i].t)/(1000*60*60*24);
+    const size = 3 + (launches[i].cat==='crew'||launches[i].cat==='sci'?2.5:0) + rnd()*1.2;
+    nodes.push({
+      ...launches[i],
+      x,y,r,a,
+      size,
+      gap,
+      twPhase: rnd()*Math.PI*2,
+      twSpeed: 0.6+rnd()*1.4,
+      appearAt: 200 + i*55 + rnd()*60
+    });
+  }
+}
+
+// starfield
+let stars = [];
+function makeStars(){
+  stars = [];
+  for(let i=0;i<260;i++){
+    stars.push({x:rnd()*W,y:rnd()*H,r:rnd()*1.2+.2,p:rnd()*Math.PI*2,s:.3+rnd()*1.5});
+  }
+}
+
+resize();
+makeStars();
+layout();
+
+const T_START = performance.now();
+const TOTAL_ENTRANCE = 200 + launches.length*55 + 800;
+
+function easeOutCubic(x){return 1-Math.pow(1-x,3);}
+function easeInOutCubic(x){return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;}
+
+function draw(now){
+  const elapsed = now - T_START;
+  // background gradient
+  const g = ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*0.7);
+  g.addColorStop(0,'#0d0e1d');
+  g.addColorStop(0.5,'#08081299');
+  g.addColorStop(1,'#04040a');
+  ctx.fillStyle = g;
+  ctx.fillRect(0,0,W,H);
+
+  // stars
+  ctx.save();
+  for(const s of stars){
+    const tw = 0.4 + 0.6*Math.sin(now*0.001*s.s + s.p);
+    ctx.globalAlpha = tw*0.7;
+    ctx.fillStyle = '#cfd6ff';
+    ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();
+  }
+  ctx.restore();
+
+  // central core
+  const coreP = Math.min(1, elapsed/900);
+  const coreR = 28 + 6*Math.sin(now*0.0015);
+  ctx.save();
+  const cg = ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,coreR*4);
+  cg.addColorStop(0,`rgba(255,200,140,${0.55*coreP})`);
+  cg.addColorStop(0.3,`rgba(255,130,90,${0.18*coreP})`);
+  cg.addColorStop(1,'rgba(255,100,80,0)');
+  ctx.fillStyle = cg;
+  ctx.beginPath();ctx.arc(W/2,H/2,coreR*4,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle = `rgba(255,240,210,${0.9*coreP})`;
+  ctx.shadowBlur = 30; ctx.shadowColor='#ffb070';
+  ctx.beginPath();ctx.arc(W/2,H/2,4+coreP*2,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+
+  // spiral guide
+  ctx.save();
+  ctx.strokeStyle = 'rgba(140,150,200,0.08)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  const cx=W/2,cy=H/2;
+  const minR = Math.min(W,H)*0.09;
+  const maxR = Math.min(W,H)*0.42;
+  const turns=2.4;
+  for(let s=0;s<=1;s+=0.002){
+    const r = minR+(maxR-minR)*s;
+    const a = -Math.PI/2 + s*turns*Math.PI*2;
+    const x = cx+Math.cos(a)*r, y = cy+Math.sin(a)*r;
+    if(s===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+  ctx.restore();
+
+  // connecting arcs between consecutive launches (drawn after both appear)
+  ctx.save();
+  for(let i=0;i<nodes.length-1;i++){
+    const n1 = nodes[i], n2 = nodes[i+1];
+    const p1 = Math.min(1,(elapsed-n1.appearAt)/700);
+    const p2 = Math.min(1,(elapsed-n2.appearAt)/700);
+    if(p1<=0||p2<=0) continue;
+    const p = Math.min(p1,p2);
+    const e = easeOutCubic(p);
+    // gap width: longer gap = thicker filament
+    const w = 0.4 + Math.min(3, n1.gap/8);
+    ctx.globalAlpha = 0.18*e;
+    ctx.strokeStyle = COLORS[n1.cat];
+    ctx.lineWidth = w;
+    ctx.shadowBlur = 8; ctx.shadowColor = COLORS[n1.cat];
+    ctx.beginPath();
+    ctx.moveTo(n1.x,n1.y);
+    // curve toward center
+    const mx = (n1.x+n2.x)/2, my=(n1.y+n2.y)/2;
+    const tox = W/2, toy=H/2;
+    const cxp = mx + (tox-mx)*0.18;
+    const cyp = my + (toy-my)*0.18;
+    ctx.quadraticCurveTo(cxp,cyp,n2.x,n2.y);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // nodes
+  for(let i=0;i<nodes.length;i++){
+    const n = nodes[i];
+    const localT = elapsed - n.appearAt;
+    if(localT<=0) continue;
+    const p = Math.min(1, localT/900);
+    const e = easeOutCubic(p);
+
+    // launch streak (entrance)
+    if(p<1){
+      const streakLen = (1-e)*80;
+      const dirX = (n.x-W/2), dirY=(n.y-H/2);
+      const dl = Math.hypot(dirX,dirY);
+      const ux=dirX/dl, uy=dirY/dl;
+      ctx.save();
+      const grd = ctx.createLinearGradient(n.x-ux*streakLen,n.y-uy*streakLen,n.x,n.y);
+      grd.addColorStop(0,'rgba(255,255,255,0)');
+      grd.addColorStop(1,COLORS[n.cat]);
+      ctx.strokeStyle = grd;
+      ctx.lineWidth = 1.8;
+      ctx.shadowBlur = 14; ctx.shadowColor = COLORS[n.cat];
+      ctx.beginPath();
+      ctx.moveTo(n.x-ux*streakLen,n.y-uy*streakLen);
+      ctx.lineTo(n.x,n.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // ambient twinkle
+    const tw = 0.75 + 0.25*Math.sin(now*0.002*n.twSpeed + n.twPhase);
+    const size = n.size * e * tw;
+
+    // glow halo
+    ctx.save();
+    const rg = ctx.createRadialGradient(n.x,n.y,0,n.x,n.y,size*6);
+    rg.addColorStop(0,COLORS[n.cat]+'cc');
+    rg.addColorStop(0.4,COLORS[n.cat]+'33');
+    rg.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.globalAlpha = e*0.9;
+    ctx.fillStyle = rg;
+    ctx.beginPath();ctx.arc(n.x,n.y,size*6,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+
+    // core dot
+    ctx.save();
+    ctx.shadowBlur = 18; ctx.shadowColor = COLORS[n.cat];
+    ctx.fillStyle = '#fff';
+    ctx.globalAlpha = e;
+    ctx.beginPath();ctx.arc(n.x,n.y,size*0.55,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle = COLORS[n.cat];
+    ctx.beginPath();ctx.arc(n.x,n.y,size,0,Math.PI*2);ctx.fill();
+    ctx.globalAlpha = e;
+    ctx.fillStyle='#fff';
+    ctx.beginPath();ctx.arc(n.x,n.y,size*0.35,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+
+    // flight number tick (sparse)
+    if(p>0.6 && (n.flight_number%5===0)){
+      ctx.save();
+      ctx.globalAlpha = (p-0.6)/0.4 * 0.55;
+      ctx.fillStyle = '#cfd6ff';
+      ctx.font = '9px "JetBrains Mono",monospace';
+      const ox = Math.cos(n.a)*(n.size+10);
+      const oy = Math.sin(n.a)*(n.size+10);
+      ctx.fillText('#'+n.flight_number, n.x+ox, n.y+oy);
+      ctx.restore();
+    }
+  }
+
+  // outer orbiting tick - current "now" marker
+  if(elapsed>TOTAL_ENTRANCE-200){
+    const orbitP = ((now*0.00012)%1);
+    const turns=2.4;
+    const minR = Math.min(W,H)*0.09;
+    const maxR = Math.min(W,H)*0.42;
+    const r = minR + (maxR-minR)*orbitP;
+    const a = -Math.PI/2 + orbitP*turns*Math.PI*2;
+    const x = W/2 + Math.cos(a)*r, y = H/2 + Math.sin(a)*r;
+    ctx.save();
+    ctx.globalAlpha = 0.7;
+    ctx.shadowBlur=20; ctx.shadowColor='#ffffff';
+    ctx.fillStyle='#ffffff';
+    ctx.beginPath();ctx.arc(x,y,1.6,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+  }
+
+  // timeline arc at bottom
+  drawTimeline(elapsed,now);
+
+  requestAnimationFrame(draw);
+}
+
+function drawTimeline(elapsed,now){
+  const y = H-60;
+  const xs = 60, xe = W-60;
+  const p = Math.min(1, Math.max(0,(elapsed-300)/1500));
+  const e = easeInOutCubic(p);
+  ctx.save();
+  ctx.globalAlpha = 0.35*e;
+  ctx.strokeStyle = '#5560a0';
+  ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(xs,y);ctx.lineTo(xs+(xe-xs)*e,y);ctx.stroke();
+  // ticks
+  for(let i=0;i<nodes.length;i++){
+    const n = nodes[i];
+    const tp = (n.t-t0)/(t1-t0);
+    if(tp> e) continue;
+    const x = xs + (xe-xs)*tp;
+    const localT = elapsed - n.appearAt;
+    if(localT<=0) continue;
+    const ee = Math.min(1, localT/700);
+    ctx.globalAlpha = 0.6*ee;
+    ctx.strokeStyle = COLORS[n.cat];
+    ctx.shadowBlur = 6; ctx.shadowColor = COLORS[n.cat];
+    ctx.beginPath();ctx.moveTo(x,y-4);ctx.lineTo(x,y+4);ctx.stroke();
+  }
+  // labels
+  ctx.globalAlpha = 0.5*e;
+  ctx.shadowBlur=0;
+  ctx.fillStyle='#aab0d0';
+  ctx.font='10px "JetBrains Mono",monospace';
+  const fmt = d => new Date(d).toISOString().slice(0,7);
+  ctx.fillText(fmt(t0),xs,y+18);
+  const endLabel = fmt(t1);
+  ctx.fillText(endLabel,xe-ctx.measureText(endLabel).width,y+18);
+  ctx.restore();
+}
+
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
