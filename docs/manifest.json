@@ -2,6 +2,15 @@
   "version": 2,
   "entries": [
     {
+      "date": "2026-05-12",
+      "title": "Cadence of Fire and Falcons",
+      "description": "A radial constellation of SpaceX Falcon 9 launches, each arc a flight rising into orbit.",
+      "source_id": "spacex_launches",
+      "source_name": "SpaceX Launch Data",
+      "thumb_color": "#07070f",
+      "data_points_count": 50
+    },
+    {
       "date": "2026-04-24-3",
       "title": "Constellations of Collective Curiosity",
       "description": "A radial constellation of the day",
