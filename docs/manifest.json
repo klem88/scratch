@@ -2,6 +2,15 @@
   "version": 2,
   "entries": [
     {
+      "date": "2026-05-13",
+      "title": "Cadence of the Rising Falcons",
+      "description": "A radial spiral of fifty SpaceX Falcon 9 launches, each arc traced from pad to orbit, ordered by flight number across ten months.",
+      "source_id": "spacex_launches",
+      "source_name": "SpaceX Launch Data",
+      "thumb_color": "#cfd6ff",
+      "data_points_count": 50
+    },
+    {
       "date": "2026-04-24-3",
       "title": "Constellations of Collective Curiosity",
       "description": "A radial constellation of the day",
